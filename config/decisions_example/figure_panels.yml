@@ -1,0 +1,45 @@
+# TEMPLATE. Selection of the panels in figures that show single readouts, and of additional columns in the workbook of NF_07. All readouts are calculated and
+# tested in any case; this file only decides which of them are drawn. The entries below were chosen without regard to any result (first ones in alphabetical
+# order, same marker for all panels). Names are the keys in the tables of the scripts named in each comment.
+nf03_figure1c:            # NF_01_je_probe.csv: four readouts, normal vs adenoma
+  - {readout: "CD4 [gated, not lineage-restricted] (% T)", title: "CD4+ T\n(% of T)"}
+  - {readout: "CD8 [gated, not lineage-restricted] (% T)", title: "CD8+ T\n(% of T)"}
+  - {readout: "Linie: ILC [cluster] (% L3)", title: "ILC\n(% of lymphocytes)"}
+  - {readout: "Linie: NK [cluster] (% L3)", title: "NK\n(% of lymphocytes)"}
+nf03_figure3b:            # NF_01_je_probe.csv: one readout against the Spigelman sum
+  {readout: "Linie: CD4 [cluster] (% L3)", tissue: normal, title: "Normal: CD4 T", ylabel: "% of lymphocytes"}
+nf03_figure4a:            # NF_02b_C_spigelman.csv: four associations of NK markers
+  - {tissue: normal, population: IE-TRM, marker: CD49a, denominator: "% der Population", parameter: P1_summe, title: "Normal: CD49a+ of IE-TRM", ylabel: "% of IE-TRM"}
+  - {tissue: Adenom, population: IE-TRM, marker: CD49a, denominator: "% der Population", parameter: P1_summe, title: "Adenoma: CD49a+ of IE-TRM", ylabel: "% of IE-TRM"}
+  - {tissue: normal, population: CD8 Trm gesamt, marker: CD49a, denominator: "% der Population", parameter: P1_summe, title: "Normal: CD49a+ of CD8 TRM", ylabel: "% of CD8 TRM"}
+  - {tissue: Adenom, population: CD8 Trm gesamt, marker: CD49a, denominator: "% der Population", parameter: P1_summe, title: "Adenoma: CD49a+ of CD8 TRM", ylabel: "% of CD8 TRM"}
+nf03_figure4b:            # SP_09_B_adenom_vs_normal.csv: four NK markers, normal vs adenoma
+  - {population: CD8 Trm gesamt, marker: CD49a, title: "CD8 TRM: CD49a+"}
+  - {population: CD8 Trm gesamt, marker: CD56, title: "CD8 TRM: CD56+"}
+  - {population: CD8 Trm gesamt, marker: CD94, title: "CD8 TRM: CD94+"}
+  - {population: CD8 Trm gesamt, marker: GranzymeB, title: "CD8 TRM: Granzyme B+"}
+nf03_figureS2:            # NF_02_werte_je_spender.csv: one readout against the Spigelman sum, three tissues
+  {readout: "ILC streng CD3−: ILC gesamt (% L3)", ylabel: "ILC (% of lymphocytes)"}
+nf03_figureS3:            # AN_15_kennwerte_je_probe.csv: expression of one marker on one sublineage against the Spigelman sum
+  - {sublineage: CD4 CD45RA+RO-, marker: CD278, tissue: normal, title: "Normal: CD278 on CD4 CD45RA+RO−"}
+  - {sublineage: CD4 CD45RA+RO-, marker: CD278, tissue: Adenom, title: "Adenoma: CD278 on CD4 CD45RA+RO−"}
+nf03_figureS4:            # AN_15_kennwerte_je_probe.csv: expression of one marker on one sublineage by run
+  {sublineage: CD4 CD45RA+RO-, marker: CD278, ylabel: "CD278 on CD4 CD45RA+RO−\n(median asinh)"}
+nk_markers_ie_vs_non_ie:  # SP_09_A_ie_vs_nichtie.csv: five markers, IE-TRM vs non-IE CD8 TRM (NF_03, NF_07, ES_01)
+  - {marker: CD49a, label: "CD49a+"}
+  - {marker: CD56, label: "CD56+"}
+  - {marker: CD94, label: "CD94+"}
+  - {marker: GranzymeB, label: "Granzyme B+"}
+  - {marker: NKp44, label: "NKp44+"}
+hm03_nk_markers:          # the same table: three markers
+  - {marker: CD49a, label: "CD49a$^{+}$"}
+  - {marker: CD56, label: "CD56$^{+}$"}
+  - {marker: CD94, label: "CD94$^{+}$"}
+hm03_association:         # SP_14_C_spigelman.csv, denominator "Quotient": one share against the Spigelman sum
+  {tissue: normal, title: Normal mucosa, readout: "Q2 % CD39+ CD103high unter CD94+", ylabel: "CD39$^{+}$CD103$^{\\mathrm{high}}$ of CD94$^{+}$\nCD8 Trm (%)"}
+nf07_workbook_readouts:   # NF_01_je_probe.csv: columns of the sheets Spig_*; associations with q < 0.05 are added by the script
+  - "IE-TRM (% L3)"
+  - "Linie: CD4 [cluster] (% L3)"
+  - "Linie: CD8 [cluster] (% L3)"
+nf07_workbook_nk_markers: # NF_02b_C_werte_je_spender.csv: further columns of the sheets Spig_*
+  - {population: IE-TRM, marker: CD49a, denominator: "% der Population", label: "CD49a+ (% IE-TRM)"}

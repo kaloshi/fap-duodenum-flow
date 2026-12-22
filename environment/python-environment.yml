@@ -1,0 +1,8 @@
+# Python environment of all Python scripts (exact versions of all packages incl. dependencies). Create with:  mamba env create -f environment/python-environment.yml   (or conda)
+name: fap-duodenum-flow
+channels: [conda-forge]
+dependencies:
+  - python=3.13.3
+  - pip
+  - pip:
+      - -r python_requirements_full.txt

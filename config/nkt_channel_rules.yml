@@ -1,0 +1,6 @@
+# Channel choice of the NK/T panel (fixed rules, determined on separate learning donors of a method-development step; only applied here).
+# AV_87 (version V7MIX): these markers are replaced by cell-wise WLS WITHOUT autofluorescence correction (V7 spectra); all others stay from V7_187_DT3 (AutoSpectral with AF).
+v7mix_without_af: [CD45RA, CD25, CD4, CD56, Lineage, FOXP3]
+# AV_92 (version FINAL): these markers come from G2P2_187_DT, all others from V7MIX.
+#   Viability, CD45 = gating channels (fixed); CD3 fixed, because cells with high autofluorescence can get negative CD3 in V7MIX; others by a separation/spillover rule.
+final_from_g2p2: [Viability, CD45, CD25, CD56, CD8a, NKp44, FOXP3, CD49a, TIM-3, CD3]

@@ -1,0 +1,20 @@
+# Python 3.13.3. Exact versions of the directly used packages (identical in both computing environments, see docs/SOFTWARE.md). For information only:
+# install python_requirements_full.txt, because newer versions of dependencies break the analysis (e.g. pynndescent 0.8.0 with scanpy 1.12.4)
+anndata==0.13.4
+FlowIO==1.4.0
+FlowKit==1.3.2
+flowsom==0.2.2
+igraph==1.0.0
+lxml==6.1.3
+matplotlib==3.11.2
+numpy==2.5.3
+openpyxl==3.1.5
+pandas==2.3.3
+pillow==12.3.0
+pyarrow==25.0.1
+PyYAML==6.0.3
+scanpy==1.12.4
+scikit-learn==1.9.1
+scipy==1.18.1
+umap-learn==0.5.12
+xlsxwriter==3.2.9

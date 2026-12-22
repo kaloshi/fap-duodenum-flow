@@ -1,0 +1,10 @@
+# Local sources for sex per donor (only the columns with donor code and sex are read).
+# Copy to config/clinical_sources.yml (or set FAP_CLINICAL_SOURCES); never commit the filled file.
+# All sources are compared (contradictions are reported as "Konflikt"). Coding 1 = male, 0 = female.
+sex_sources:
+  - path: /path/to/sex_table.xlsx      # columns Patient_ID, Sex
+    sheet: null                        # null = first sheet
+    columns: ["Patient_ID", "Sex"]     # column names OR zero-based column numbers
+  - path: /path/to/second_table.xlsx
+    sheet: "Sheet1"
+    columns: [0, 4]

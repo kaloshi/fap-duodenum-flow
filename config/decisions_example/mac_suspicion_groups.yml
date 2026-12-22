@@ -1,0 +1,29 @@
+# TEMPLATE WITH INVENTED VALUES. Regions drawn by the analyst on the residual-spillover page (QM_01, export read by QM_02) around suspicious events.
+# polygon_asinh: vertices in asinh(value/6000) of channels x and y; korrektur_beim_zeichnen: spillover correction active while drawing (first order).
+# The ids A1, A2, A3, B1, B2 are fixed names used by MK_03, MK_04 and MP1_03 (A1/A2/B2 aggregates, A3 over-subtracted autofluorescence, B1 other).
+groups:
+  - id: A1
+    x: CD19
+    y: CD14
+    polygon_asinh: [[20, 20], [21, 20], [21, 21]]
+    korrektur_beim_zeichnen: []
+  - id: A2
+    x: CD19
+    y: CD14
+    polygon_asinh: [[20, 20], [21, 20], [21, 21]]
+    korrektur_beim_zeichnen: []
+  - id: A3
+    x: CD19
+    y: CD14
+    polygon_asinh: [[20, 20], [21, 20], [21, 21]]
+    korrektur_beim_zeichnen: []
+  - id: B1
+    x: CD19
+    y: CD14
+    polygon_asinh: [[20, 20], [21, 20], [21, 21]]
+    korrektur_beim_zeichnen: []
+  - id: B2
+    x: CD19
+    y: CD14
+    polygon_asinh: [[20, 20], [21, 20], [21, 21]]
+    korrektur_beim_zeichnen: []

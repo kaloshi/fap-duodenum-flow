@@ -1,0 +1,34 @@
+# R 4.6.0, compilers and system libraries. The R packages themselves are built from source by install_R_packages.R (environment/README.md).
+name: fap-duodenum-flow-r
+channels: [conda-forge]
+dependencies:
+  - r-base=4.6.0
+  - compilers
+  - make
+  - cmake
+  - pkg-config
+  - autoconf
+  - automake
+  - libtool
+  - libxml2-devel
+  - expat
+  - libcurl
+  - openssl
+  - zlib
+  - bzip2
+  - xz
+  - cairo
+  - fontconfig
+  - freetype
+  - harfbuzz
+  - fribidi
+  - libpng
+  - libjpeg-turbo
+  - libtiff
+  - libwebp
+  - glpk
+  - gmp
+  - gsl
+  - icu
+  - libgit2
+  - hdf5

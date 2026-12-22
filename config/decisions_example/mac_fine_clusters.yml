@@ -1,0 +1,223 @@
+# TEMPLATE WITH INVENTED VALUES (labels assigned in rotation). Final lineage and subset of each fine cluster of MS_05 (B1-B22, M1-M22), decided by the
+# analyst from the marker profiles (MS_06_0*_Heatmap_*.png) and the literature. level: robust | robust (Linie) = lineage only | beschreibend = descriptive only.
+fine_clusters:
+  B1:
+    lineage: B cells
+    subset: B naiv (IgD+ CD27-)
+    level: robust
+    note: ''
+  B2:
+    lineage: B cells
+    subset: B IgM+IgD+CD27+ (MZ-artig)
+    level: beschreibend
+    note: ''
+  B3:
+    lineage: B cells
+    subset: B Gedaechtnis IgM+ (CD27+)
+    level: beschreibend
+    note: ''
+  B4:
+    lineage: B cells
+    subset: B Gedaechtnis geswitcht (CD11c+)
+    level: beschreibend
+    note: ''
+  B5:
+    lineage: B cells
+    subset: B doppelt negativ (IgD- CD27-; IgG nicht im Panel)
+    level: robust
+    note: ''
+  B6:
+    lineage: B cells
+    subset: B doppelt negativ IgA+
+    level: robust
+    note: ''
+  B7:
+    lineage: Plasma cells
+    subset: Plasmablast (CD38++ HLA-DR+)
+    level: robust
+    note: ''
+  B8:
+    lineage: Plasma cells
+    subset: Plasmazelle (CD38++ HLA-DR-)
+    level: robust
+    note: ''
+  B9:
+    lineage: Plasma cells
+    subset: Plasmazelle CD19lo CD45lo (Vorbehalt)
+    level: beschreibend
+    note: ''
+  B10:
+    lineage: B cells
+    subset: B naiv (IgD+ CD27-)
+    level: robust
+    note: ''
+  B11:
+    lineage: B cells
+    subset: B IgM+IgD+CD27+ (MZ-artig)
+    level: beschreibend
+    note: ''
+  B12:
+    lineage: B cells
+    subset: B Gedaechtnis IgM+ (CD27+)
+    level: beschreibend
+    note: ''
+  B13:
+    lineage: B cells
+    subset: B Gedaechtnis geswitcht (CD11c+)
+    level: beschreibend
+    note: ''
+  B14:
+    lineage: B cells
+    subset: B doppelt negativ (IgD- CD27-; IgG nicht im Panel)
+    level: robust
+    note: ''
+  B15:
+    lineage: B cells
+    subset: B doppelt negativ IgA+
+    level: robust
+    note: ''
+  B16:
+    lineage: Plasma cells
+    subset: Plasmablast (CD38++ HLA-DR+)
+    level: robust
+    note: ''
+  B17:
+    lineage: Plasma cells
+    subset: Plasmazelle (CD38++ HLA-DR-)
+    level: robust
+    note: ''
+  B18:
+    lineage: Plasma cells
+    subset: Plasmazelle CD19lo CD45lo (Vorbehalt)
+    level: beschreibend
+    note: ''
+  B19:
+    lineage: B cells
+    subset: B naiv (IgD+ CD27-)
+    level: robust
+    note: ''
+  B20:
+    lineage: B cells
+    subset: B IgM+IgD+CD27+ (MZ-artig)
+    level: beschreibend
+    note: ''
+  B21:
+    lineage: B cells
+    subset: B Gedaechtnis IgM+ (CD27+)
+    level: beschreibend
+    note: ''
+  B22:
+    lineage: B cells
+    subset: B Gedaechtnis geswitcht (CD11c+)
+    level: beschreibend
+    note: ''
+  M1:
+    lineage: Macrophages
+    subset: Mf1 (CD14+ CD11c+, monozytennah)
+    level: robust
+    note: ''
+  M2:
+    lineage: Macrophages
+    subset: Mf3 (CD11c- CD11b-, HLA-DR hoch)
+    level: robust
+    note: ''
+  M3:
+    lineage: Macrophages
+    subset: Makrophage reif, AF-hoch (Mf3/Mf4 nicht trennbar)
+    level: robust (Linie)
+    note: ''
+  M4:
+    lineage: Macrophages
+    subset: Makrophage Mf3-artig (Vorbehalt)
+    level: beschreibend
+    note: ''
+  M5:
+    lineage: CD11b+CD24+ HLA-DR-lo, SSC hoch (Eos-Verdacht)
+    subset: 'CD24+ a: AF niedrig, CD64+ CD206+, Lineage/FITC+'
+    level: beschreibend
+    note: ''
+  M6:
+    lineage: CD11b+CD24+ HLA-DR-lo, SSC hoch (Eos-Verdacht)
+    subset: 'CD24+ b: AF hoch, CD64-'
+    level: beschreibend
+    note: ''
+  M7:
+    lineage: Dendritic cells
+    subset: cDC2 (CD1c+)
+    level: beschreibend
+    note: ''
+  M8:
+    lineage: myeloid, nicht zuordenbar
+    subset: myeloid, nicht zuordenbar
+    level: beschreibend
+    note: ''
+  M9:
+    lineage: Macrophages
+    subset: Mf1 (CD14+ CD11c+, monozytennah)
+    level: robust
+    note: ''
+  M10:
+    lineage: Macrophages
+    subset: Mf3 (CD11c- CD11b-, HLA-DR hoch)
+    level: robust
+    note: ''
+  M11:
+    lineage: Macrophages
+    subset: Makrophage reif, AF-hoch (Mf3/Mf4 nicht trennbar)
+    level: robust (Linie)
+    note: ''
+  M12:
+    lineage: Macrophages
+    subset: Makrophage Mf3-artig (Vorbehalt)
+    level: beschreibend
+    note: ''
+  M13:
+    lineage: CD11b+CD24+ HLA-DR-lo, SSC hoch (Eos-Verdacht)
+    subset: 'CD24+ a: AF niedrig, CD64+ CD206+, Lineage/FITC+'
+    level: beschreibend
+    note: ''
+  M14:
+    lineage: CD11b+CD24+ HLA-DR-lo, SSC hoch (Eos-Verdacht)
+    subset: 'CD24+ b: AF hoch, CD64-'
+    level: beschreibend
+    note: ''
+  M15:
+    lineage: Dendritic cells
+    subset: cDC2 (CD1c+)
+    level: beschreibend
+    note: ''
+  M16:
+    lineage: myeloid, nicht zuordenbar
+    subset: myeloid, nicht zuordenbar
+    level: beschreibend
+    note: ''
+  M17:
+    lineage: Macrophages
+    subset: Mf1 (CD14+ CD11c+, monozytennah)
+    level: robust
+    note: ''
+  M18:
+    lineage: Macrophages
+    subset: Mf3 (CD11c- CD11b-, HLA-DR hoch)
+    level: robust
+    note: ''
+  M19:
+    lineage: Macrophages
+    subset: Makrophage reif, AF-hoch (Mf3/Mf4 nicht trennbar)
+    level: robust (Linie)
+    note: ''
+  M20:
+    lineage: Macrophages
+    subset: Makrophage Mf3-artig (Vorbehalt)
+    level: beschreibend
+    note: ''
+  M21:
+    lineage: CD11b+CD24+ HLA-DR-lo, SSC hoch (Eos-Verdacht)
+    subset: 'CD24+ a: AF niedrig, CD64+ CD206+, Lineage/FITC+'
+    level: beschreibend
+    note: ''
+  M22:
+    lineage: CD11b+CD24+ HLA-DR-lo, SSC hoch (Eos-Verdacht)
+    subset: 'CD24+ b: AF hoch, CD64-'
+    level: beschreibend
+    note: ''

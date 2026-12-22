@@ -1,0 +1,22 @@
+# Method settings read by common/fapcfg.py and common/fapcfg.R.
+
+# Number of columns of the uniform random matrix shared by the Python and R bootstrap of paired effect sizes (NF_01, MAN_01, ADD_04).
+# Must be at least the number of pairs. The value fixes the sequence of random numbers: another value gives slightly different confidence limits.
+bootstrap_columns: 40
+# The same for the two random matrices of the four-group analysis (ADD_01); must be at least the number of samples per group.
+four_group_bootstrap_columns: 120
+
+# Regulatory T cells are assigned by FOXP3 only in samples without the FOXP3 staining artefact. In artefact samples they stay in the sublineage CD4 memory,
+# so that Treg is recorded as 0 although it was not evaluable. false = keep 0 (known limitation of the default analysis);
+# true = treat Treg as missing (NA) in these samples in all downstream analyses (recommended for new data sets).
+treg_artefact_as_na: false
+
+# AN_08: true = reuse stored UMAP coordinates (AN_08_umap_punkte.csv.gz) if the file exists. UMAP coordinates depend on platform and library build;
+# they are used for display only.
+umap_reuse_coordinates: true
+
+# ADD_04: diagnostics of the CD45RA readout. leave_out_runs = runs left out one at a time; diagnostic_cluster = metacluster whose share identifies
+# the patient that is left out in the last variant (choose after looking at AN_03_anzahl_je_probe.csv).
+cd45ra_state:
+  leave_out_runs: []
+  diagnostic_cluster: T01

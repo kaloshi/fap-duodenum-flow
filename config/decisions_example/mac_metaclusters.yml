@@ -1,0 +1,3 @@
+# TEMPLATE WITH INVENTED VALUES. Assignment of the 20 FlowSOM metaclusters of MS_02 to groups, decided by the analyst from MS_04_profil_meta20.png.
+# Allowed groups: T/NK, B, Plasma, Makrophagen (macrophages), Myeloid, Granulozyten (granulocytes), klein HLA-DR+CD39+CD68+ (small events), unklar (unassigned)
+groups: {1: T/NK, 2: B, 3: Plasma, 4: Makrophagen, 5: Myeloid, 6: Granulozyten, 7: unklar, 8: T/NK, 9: B, 10: Plasma, 11: Makrophagen, 12: Myeloid, 13: Granulozyten, 14: unklar, 15: T/NK, 16: B, 17: Plasma, 18: Makrophagen, 19: Myeloid, 20: Granulozyten}

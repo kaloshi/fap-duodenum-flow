@@ -1,0 +1,4 @@
+# TEMPLATE WITH INVENTED VALUES. Analyst decisions on stage-1 (Leiden) clusters of the reference runs, made after reviewing MK_03_run<r>_heatmap.png
+# and MK_04_artefakt_verdacht.csv. Format: run -> list of cluster numbers. The numbers are valid only for one particular clustering.
+exclude: {}   # aggregates ("all markers positive", large FSC): not passed on to stage 2, e.g. {2: [99]}
+small: {}     # small HLA-DR+ CD39+ CD68+ events: kept and flagged, e.g. {2: [98]}

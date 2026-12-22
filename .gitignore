@@ -1,0 +1,33 @@
+# local configuration (paths, sample and donor codes, analyst decisions)
+config/paths.env
+config/cohort.yml
+config/clinical_sources.yml
+config/decisions/
+private_terms.txt
+# data and results never belong in the repository
+*.fcs
+*.wsp
+*.csv
+*.csv.gz
+*.tsv
+*.xlsx
+*.xls
+*.parquet
+*.npy
+*.npz
+*.rds
+*.pdf
+*.png
+*.svg
+*.tif
+*.docx
+*.zip
+*.log
+*.exdat
+analysis/
+__pycache__/
+*.pyc
+.DS_Store
+.Rhistory
+.RData
+.venv/

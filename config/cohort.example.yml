@@ -1,0 +1,24 @@
+# TEMPLATE WITH INVENTED VALUES. Copy to config/cohort.yml (or set FAP_COHORT) and fill in locally. The filled file identifies samples: never commit it.
+# Sample code = "R<run>_<well of the stained sample>"; donor code = four-digit pseudonym as it appears in the FCS file names ("...ID<code>..."), always quoted.
+
+runs:
+  nkt: [1, 2]               # acquisition runs of the NK/T panel (single-digit numbers)
+  mac_reference: [1]        # MAC runs on which the stage-2 solution is fitted
+  mac_projected: [2]        # at most one MAC run that is projected onto this solution (MP1_*); [] if there is none
+  mac_af_learning: 1        # MAC run on which the choice between the two unmixed versions per marker is made (ME_09)
+
+# Patients excluded from all sample-level results (both tissues, both panels). Unmixing, gating, clustering and thresholds still use all measured samples.
+excluded_donors: ["9901"]
+
+donor_corrections: {"9902": "9903"}   # donor code in the file name -> donor code used in the analysis; {} if not needed
+sex_overrides: {"9903": m}            # m or w (female); only for donors whose sex is not taken from the source tables
+tissue_corrections: {R0_X01: Ad1}     # sample -> Ad0 (normal mucosa) or Ad1 (adenoma); replaces the tissue in the file name; {} if not needed
+
+# Samples with the FOXP3 staining artefact, result of AN_01b. FOXP3, CXCR5, CD223 and granzyme B are not evaluated there.
+foxp3_artefact_samples: [R0_X02]
+
+# MAC samples without sufficient evaluable leukocytes after cluster exclusion (left out of stage 2 completely).
+mac_not_evaluable_samples: []
+
+# Optional consistency checks; a script stops if the number found differs. Keys: nkt_pairs, nkt_samples
+expected: {}

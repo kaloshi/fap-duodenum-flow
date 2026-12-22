@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "fap-duodenum-flow: analysis of spectral flow cytometry data from paired duodenal adenoma and normal mucosa in familial adenomatous polyposis"
+authors:
+  - family-names: "Krämer"
+    given-names: "Benjamin"
+type: software
+# MIT for the repository; AGPL-3.0-or-later for 04_mac/a_unmixing/autospectral_joint.py and ME_06_ws_hybrid.py (see README.md)
+license:
+  - MIT
+  - AGPL-3.0-or-later
+version: "1.0.0"
+keywords:
+  - spectral flow cytometry
+  - unmixing
+  - familial adenomatous polyposis
+  - duodenum
+  - tissue-resident memory T cells
+  - intestinal macrophages

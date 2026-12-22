@@ -1,0 +1,12 @@
+Spigelman table (local, FAP_REF_CLINICAL_XLSX): sheet "Spigelman", column names in row 2, one row per donor. Columns read (exact German names):
+  ID                               pseudonymous donor code (four digits, as text)
+  Summe (ohne Papille)             Spigelman sum without papilla                                                  -> P1_summe
+  Stadium (ohne Papille)           stage 0 / I / II / III / IV                                                    -> P2_stadium_III_IV (III/IV = 1, 0-II = 0)
+  Summe inkl. Papille              sum including papilla                                                          -> P3_summe_papille
+  Max.-Score (berechnet o. Brief)  highest score                                                                  -> P4_max_score
+  Anzahl Duodenalpolypen           number of duodenal polyps                                                      -> P5_anzahl_polypen
+  Größe max. (mm)                  largest polyp size                                                             -> P6_groesse_mm
+  Papille: Größe (mm), Papille: Pkt. Histologie, Papille: Pkt. Dysplasie   papillary adenoma yes/no               -> P7_papillenadenom
+  Histologie, Dysplasie            descriptive
+Cells with yellow fill (FFFFFF00) mark imputed values; rows with such cells are left out in the sensitivity analysis S3.
+Donor and tissue of each sample are read from the FCS file names (pattern "...ID<4 digits>..._Ad0_" or "_Ad1_"; Ad0 = normal mucosa, Ad1 = adenoma).

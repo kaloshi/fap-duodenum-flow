@@ -1,0 +1,1474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nachjustierung live</title>
+<style>
+:root{--bg:#f6f6f4;--karte:#ffffff;--text:#1f2328;--leise:#6b7280;--rand:#e3e3df;--akzent:#1d4ed8;--unter:#dc2626;--ueber:#2563eb;--orange:#d97706;--kachel:44px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#17181a;--karte:#222326;--text:#e8e8e6;--leise:#9ca3af;--rand:#34363a;--akzent:#60a5fa}}
+:root[data-theme="dark"]{--bg:#17181a;--karte:#222326;--text:#e8e8e6;--leise:#9ca3af;--rand:#34363a;--akzent:#60a5fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+#app{display:grid;grid-template-columns:360px 1fr;min-height:100vh}
+aside{background:var(--karte);border-right:1px solid var(--rand);padding:12px 14px;overflow-y:auto;max-height:100vh;position:sticky;top:0}
+main{padding:12px 16px;min-width:0}
+h1{font-size:16px;margin:0 0 2px}
+h2{font-size:13px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--leise)}
+.klein{font-size:12px;color:var(--leise)}
+label{display:block;font-size:12px;color:var(--leise);margin:6px 0 2px}
+select,input[type=number],textarea{width:100%;padding:5px 6px;border:1px solid var(--rand);border-radius:6px;background:var(--bg);color:var(--text);font:inherit}
+.reihe{display:flex;gap:6px;align-items:center}
+.reihe>*{flex:1}
+button{padding:5px 8px;border:1px solid var(--rand);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;cursor:pointer}
+button:hover{border-color:var(--akzent)}
+button.haupt{background:var(--akzent);color:#fff;border-color:var(--akzent)}
+button.an{outline:2px solid var(--akzent)}
+.regler{border:1px solid var(--rand);border-radius:8px;padding:8px;margin:8px 0;background:var(--bg)}
+.regler b{font-size:13px}
+input[type=range]{width:100%;margin:6px 0}
+.det{font-size:12px;margin-top:4px}
+.det .u{color:var(--unter);font-weight:600}.det .o{color:var(--ueber);font-weight:600}
+#plotwrap{background:var(--karte);border:1px solid var(--rand);border-radius:8px;padding:8px;display:inline-block;max-width:100%}
+#plot{display:block;max-width:100%;touch-action:manipulation}
+#plotgitter{display:grid;grid-template-columns:auto auto;gap:2px 4px;align-items:start}
+.achse{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--leise)}
+#ay{flex-direction:column;width:34px}
+#ay_l{writing-mode:vertical-lr;transform:rotate(180deg);white-space:nowrap}
+.reihe>*{min-width:0}
+#ay input{writing-mode:vertical-lr;direction:rtl;width:30px;margin:4px 0}
+#ax input{flex:1;margin:0 4px}
+.achse b{color:var(--akzent);font-weight:600}
+.achse .wert{font-variant-numeric:tabular-nums;color:var(--text)}
+#kopfzeile{margin:0 0 8px}
+.liste{max-height:220px;overflow-y:auto;border:1px solid var(--rand);border-radius:6px}
+.liste div{padding:4px 6px;border-bottom:1px solid var(--rand);cursor:pointer;font-size:12px}
+.liste div:hover{background:var(--bg)}
+#jeprobe{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#jeprobe figure{margin:0;background:var(--karte);border:1px solid var(--rand);border-radius:6px;padding:3px}
+#jeprobe figcaption{font-size:11px;color:var(--leise);text-align:center;max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#nxn{overflow:auto;background:var(--karte);border:1px solid var(--rand);border-radius:8px;padding:6px;max-height:80vh}
+#nxn table{border-collapse:collapse}
+#nxn td{padding:1px}
+#nxn canvas{width:var(--kachel);height:var(--kachel);display:block;border:2px solid transparent;cursor:pointer}
+#nxn canvas.akt{border-color:var(--orange)}
+#nxn canvas.krit{border:3px solid #dc2626}
+#nxn canvas.kritb{border:2px dashed #9ca3af}
+#nxn canvas.krit.akt,#nxn canvas.kritb.akt{outline:3px solid var(--orange)}
+body.einfach .experte{display:none!important}
+#b_modus{float:right;font-size:12px;padding:3px 8px}
+.gegen div{cursor:pointer;padding:2px 4px;border-radius:4px}.gegen div:hover{background:var(--bg)}
+.reiter{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.reiter button.an{background:var(--akzent);color:#fff;border-color:var(--akzent)}
+#nxn canvas.erledigt{border:3px solid #16a34a}
+#nxn canvas.unerkl{box-shadow:0 0 0 3px #f59e0b}
+.spek{width:100%;height:130px;display:block;background:#fff;border:1px solid var(--rand);border-radius:4px;margin-top:6px}
+.ausgl{font-size:12px;margin-top:4px}
+.ausgl .gruen{color:#16a34a;font-weight:600}.ausgl .grau{color:#9ca3af}.magenta{color:#c026d3;font-weight:600}
+#plot.zeichnen{cursor:crosshair;touch-action:none}
+button.zeichnen_an{background:#dc2626;color:#fff;border-color:#dc2626}
+.wunsch{margin-top:4px;padding:4px;border:1px dashed #c026d3;border-radius:6px;background:#fdf4ff}
+.legende span{display:inline-block;width:12px;height:12px;vertical-align:middle;margin:0 4px 0 10px}
+#nxn td.lab{font-size:10px;text-align:right;padding-right:4px;white-space:nowrap}
+#nxn td.labx{font-size:10px;writing-mode:vertical-rl;transform:rotate(180deg);height:70px;text-align:left}
+#textbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:9}
+#textbox .in{background:var(--karte);padding:14px;border-radius:10px;width:min(680px,94vw)}
+#textbox textarea{height:46vh;font:12px/1.35 ui-monospace,Menlo,monospace}
+@media (max-width:900px){
+  #app{grid-template-columns:minmax(0,1fr)}
+  main,aside{min-width:0;max-width:100vw}
+  aside{position:static;max-height:none;border-right:0;border-top:1px solid var(--rand);order:2}
+  main{order:1;padding:8px 16px}
+  #plotwrap{position:sticky;top:0;z-index:5}
+}
+</style>
+</head>
+<body class="einfach">
+<div id="ladeinfo" style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#fef3c7;color:#92400e;padding:8px 12px;font:14px system-ui">Loading data … (a few seconds for large pages)</div>
+<noscript><div style="padding:12px;background:#fee2e2;color:#991b1b;font:15px system-ui">This page needs JavaScript. Please open it in Chrome or Safari (not in a file preview).</div></noscript>
+<script>
+// make errors visible instead of an empty page
+window.addEventListener("error", function (e) { var d = document.getElementById("ladeinfo"); if (d) { d.style.background = "#fee2e2"; d.style.color = "#991b1b";
+  d.textContent = "Error while loading: " + (e.message || e) + (e.lineno ? " (line " + e.lineno + ")" : "") + " – please send a screenshot to the analyst."; } });
+</script>
+<div id="app">
+<aside>
+  <button id="b_modus" title="switch between simple view and all controls">All controls ▾</button>
+  <h1 id="titel">Residual-spillover adjustment</h1>
+  <div class="klein" id="untertitel"></div>
+
+  <h2 class="experte">View</h2>
+  <div class="experte"><label for="pop">Population (cells in the plot and for the detector)</label>
+  <select id="pop"></select>
+  <label for="probe">Samples</label>
+  <select id="probe"></select></div>
+  <div class="reihe" style="margin-top:6px">
+    <button class="experte" id="b_ungef" title="Overlay the unstained reference in orange">Unstained</button>
+    <button id="b_vorher" title="Hold to show the initial state of this page">Before (hold)</button>
+    <button class="experte" id="b_hilfe" title="Guide line: expectation for correct unmixing (green) with spreading band">Guide line</button>
+    <button class="experte" id="b_hell" title="Light/dark">◐</button>
+  </div>
+
+  <div id="paarseite" style="display:none">
+  <h2>Pair</h2>
+  <div class="reihe experte">
+    <div><label for="selx">x</label><select id="selx"></select></div>
+    <button id="b_tausch" style="flex:0 0 auto;margin-top:18px" title="swap x and y">⇄</button>
+    <div><label for="sely">y</label><select id="sely"></select></div>
+  </div>
+  <div class="klein experte" id="paarinfo" style="margin-top:4px"></div>
+
+  <div class="regler" id="r_yx">
+    <b id="r_yx_t"></b>
+    <input class="experte" type="range" id="r_yx_s" min="-0.05" max="0.05" step="0.0001" value="0">
+    <div class="reihe experte">
+      <input type="number" id="r_yx_n" step="0.0005">
+      <button id="r_yx_m" title="one step less">−1</button>
+      <button id="r_yx_p" title="one step more">+1</button>
+      <button id="r_yx_0" title="back to initial value">↺</button>
+    </div>
+    <div class="det" id="r_yx_d"></div>
+    <canvas class="spek" id="sp_yx" width="330" height="130"></canvas><div class="ausgl" id="ag_yx"></div>
+  </div>
+  <div class="regler" id="r_xy">
+    <b id="r_xy_t"></b>
+    <input class="experte" type="range" id="r_xy_s" min="-0.05" max="0.05" step="0.0001" value="0">
+    <div class="reihe experte">
+      <input type="number" id="r_xy_n" step="0.0005">
+      <button id="r_xy_m" title="one step less">−1</button>
+      <button id="r_xy_p" title="one step more">+1</button>
+      <button id="r_xy_0" title="back to initial value">↺</button>
+    </div>
+    <div class="det" id="r_xy_d"></div>
+    <canvas class="spek" id="sp_xy" width="330" height="130"></canvas><div class="ausgl" id="ag_xy"></div>
+  </div>
+  <label class="klein" style="margin-top:2px"><input type="checkbox" id="null_halt"> Stop sliders at the zero line (off by default: a spectrum may go below zero on the way, but must be above it at the end)</label>
+  <div class="reihe experte">
+    <label style="flex:0 0 auto;margin:0">Slider range ±</label>
+    <select id="bereich"><option>0.01</option><option selected>0.05</option><option>0.2</option><option>1</option></select>
+  </div>
+  <label>Verdict on this pair</label>
+  <div class="reihe">
+    <button data-st="passt">fits</button><button data-st="Biologie">biology</button><button data-st="unklar">unclear</button>
+  </div>
+  </div>
+
+  <div class="experte">
+  <h2>Conspicuous pairs</h2>
+  <button id="b_suche" style="width:100%">Recalculate detector (current population)</button>
+  <div class="klein" id="suchinfo" style="margin:4px 0"></div>
+  <div class="liste" id="auffaellig"></div>
+  </div>
+
+  <h2>Changes</h2>
+  <div class="liste experte" id="aenderungen"></div>
+  <div class="reihe" style="margin-top:6px">
+    <button id="b_undo">Undo</button>
+    <button id="b_export" class="haupt">As text</button>
+    <button class="experte" id="b_json">JSON</button>
+  </div>
+  <div class="reihe experte" style="margin-top:6px">
+    <button id="b_import">Paste…</button>
+    <button id="b_reset">Reset all</button>
+  </div>
+  <h2>Suspected artefacts</h2>
+  <div class="klein" id="art_info">none yet – press “✏ Draw artefact” in the pair plot and draw an outline</div>
+  <div class="liste" id="art_liste" style="max-height:180px"></div>
+  <label class="klein"><input type="checkbox" id="art_raus"> Exclude suspected artefacts from the calculation (off by default: only marked – may be biology)</label>
+  <div id="cl_box" style="display:none">
+  <h2 id="cl_titel">Cell clusters</h2>
+  <div class="klein" id="cl_info">–</div>
+  <div class="liste" id="cl_liste" style="max-height:260px"></div>
+  <div class="reihe klein" style="margin-top:4px"><label><input type="checkbox" id="cl_alle"> show all clusters</label></div>
+  </div>
+  <h2>Save &amp; continue</h2>
+  <div class="klein" id="sp_status">–</div>
+  <div class="reihe" style="margin-top:6px"><button id="b_ordner">Choose analysis folder…</button><button id="b_zwischen">Save intermediate state</button></div>
+  <div class="reihe experte" style="margin-top:6px"><select id="verlauf_sel"><option value="">earlier states …</option></select><button id="b_verlauf_laden" style="flex:0 0 auto">load</button></div>
+  <div class="reihe experte" style="margin-top:6px"><button id="b_ladedatei">Load state file…</button><input type="file" id="datei_in" accept=".json,application/json" style="display:none"></div>
+  <p class="klein experte">Calculation: X<sub>new</sub> = X · (I + K)<sup>−1</sup>, K[source, target] = k. Equivalent: spectra S<sub>new</sub> = (I + K) · S (then unmix again).
+  1 step = width of the target-negative population / 95th percentile of the bright source. Detector = slope of the target medians (orange) over brightness classes of the source in target-negative cells; it does not replace visual inspection (continuum markers!).
+  Guide line (green) = expectation for correct unmixing: flat at the level of the source-negative cells; band = ±2 robust SD per class (spreading, no compensation error).
+  Orange line leaves the band → adjust; funnel within the band → normal.</p>
+</aside>
+<main>
+  <div id="kopfzeile" class="klein experte"></div>
+  <div id="uebersicht">
+    <div class="reihe" style="margin:0 0 6px;max-width:900px">
+      <b style="flex:0 0 auto">Overview</b>
+      <button id="b_naechst1" class="haupt" style="flex:0 0 auto">Next critical ▶</button>
+      <span class="klein" id="nxninfo" style="flex:3"></span>
+      <button id="b_zplus" title="larger tiles" style="flex:0 0 auto">＋</button><button id="b_zminus" title="smaller tiles" style="flex:0 0 auto">－</button>
+    </div>
+    <div class="klein legende" style="margin-bottom:6px"><span style="border:3px solid #dc2626"></span><em id="leg_krit" style="font-style:normal">critical (≥ 3 populations agree, drift ≥ 3, spectrally plausible)</em><span style="background:#d97706;border-radius:6px"></span>changed<span style="border:3px solid #16a34a"></span>critical, decided <span style="background:#c026d3;border-radius:6px"></span>spectrum below zero <span style="box-shadow:0 0 0 3px #f59e0b"></span>residue not explained spectrally <span style="background:#16a34a"></span>verdict · <b>double click</b> = open pair · only pairs with spectral overlap (cosine ≥ 0.2), except tab “all pairs”</div>
+    <div class="reiter" id="reiter"></div>
+    <div id="nxn"></div>
+  </div>
+  <div id="paaransicht" style="display:none">
+  <div class="reihe" style="max-width:620px;margin:0 0 8px"><button id="b_zurueck" class="haupt">◀ Overview</button><button id="b_naechst2">Next critical ▶</button><span class="klein" id="rest_info"></span></div>
+  <div id="plotwrap"><div id="plotgitter">
+    <div class="achse" id="ay" title="Target y – source x: up = compensate more (subtract more x from y)"><span id="ay_l"></span><input type="range" id="ay_s" min="-0.05" max="0.05" step="0.0001" value="0"><span class="wert" id="ay_v"></span></div>
+    <canvas id="plot" width="620" height="620"></canvas>
+    <div></div>
+    <div class="achse" id="ax" title="Target x – source y: right = compensate more (subtract more y from x)"><span id="ax_l"></span><input type="range" id="ax_s" min="-0.05" max="0.05" step="0.0001" value="0"><span class="wert" id="ax_v"></span></div>
+  </div></div>
+  <div class="klein" id="zeichen_info" style="max-width:620px;margin-top:6px;display:none"></div>
+  <div class="klein" id="art_paar" style="max-width:620px;margin-top:6px"></div>
+  <div class="reihe" style="margin:10px 0 0;max-width:620px">
+    <button id="b_zeichnen" title="Only when active: draw an outline around cells that do not look biological (artefact). Press again = drawing off.">✏ Draw artefact</button>
+    <button class="experte" id="b_jeprobe">Show pair per sample</button>
+  </div>
+  <div id="jeprobe"></div>
+  </div>
+</main>
+</div>
+<div id="textbox"><div class="in">
+  <b id="tb_titel">Selection as text</b> <span class="klein" id="tb_hilfe"></span>
+  <textarea id="textfeld"></textarea>
+  <div class="reihe" style="margin-top:8px"><button id="tb_ok" class="haupt">Apply</button><button id="tb_zu">Close</button></div>
+</div></div>
+<script>
+const D = /*__DATEN__*/null;
+
+function dek(b, T) {
+  const s = atob(b); const u = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  return new T(u.buffer);
+}
+const MK = D.marker, M = MK.length, NC = D.ncol, N = D.n, NU = D.nu, COF = D.kofaktor;
+// AF as adjustable quantity (index M = column AF) if the page carries an AF spectrum; NAM = names of the adjustable quantities
+const MA = D.spektren.length, NAM = MK.concat(MA > M ? ["AF"] : []);
+const SPALTEN = MK.concat(D.anzeige);
+// encoding: f32 = linear Float32; asinh_i16 = round(asinh(x/cofactor)*2048) as Int16 (half the file size, rel. error ~1e-3, display/selection only)
+const lin = b => { if (D.kodierung !== "asinh_i16") return dek(b, Float32Array); const q = dek(b, Int16Array), x = new Float32Array(q.length); for (let i = 0; i < q.length; i++) x[i] = COF * Math.sinh(q[i] / 2048); return x; };
+const X0 = lin(D.werte), PR = dek(D.probe, Uint8Array), LY = dek(D.lymph, Uint8Array);
+const XU0 = lin(D.uwerte), PRU = dek(D.uprobe, Uint8Array);
+const X = new Float32Array(X0.length), XU = new Float32Array(XU0.length);
+const TX = new Float32Array(X0.length), TXU = new Float32Array(XU0.length);
+const XS = new Float32Array(X0.length), TXS = new Float32Array(X0.length);
+const IX = Object.fromEntries(SPALTEN.map((m, i) => [m, i]));
+const SCHL = "qn|" + D.lauf + "|" + D.fassung + "|" + D.erstellt;
+const SEITE_ID = D.erstellt + "|" + D.n + "|" + (D.geraet || "pc");   // artefact cell indices are valid on this page only
+const K0 = D.K0.map(r => r.slice());
+// current state at opening separate from the starting point (K0), so that withdrawal/counterparts are computed against K0
+let K = (D.K_aktuell || K0).map(r => r.slice()), urteil = {}, undo = [];
+let zust = {x: IX[D.start_x] ?? IX["CD4"] ?? 0, y: IX[D.start_y] ?? IX["CD8a"] ?? 1, pop: "Lymphozyten", probe: "alle", ungef: false, jeprobe: false, nxn: true, ansicht: "nxn", reiter: 0, hilfslinie: true, experte: false, artRaus: false, nullHalt: false};
+// Population names and verdicts are stored in German in state files and text exports (fixed file format); the page shows them in English.
+const popName = p => ({"CD45+ alle": "CD45+ all", "Lymphozyten": "Lymphocytes", "T (CD3+)": "T (CD3+)", "CD4-T": "CD4 T", "CD8-T": "CD8 T", "CD4−CD8− T": "CD4−CD8− T", "γδ-T": "γδ T",
+  "CD3− Lymphozyten": "CD3− lymphocytes", "CD45+ ohne Lymphozyten": "CD45+ without lymphocytes", "alle": "all", "Plasmazellen (CD38+ CD27+ Lin−)": "Plasma cells (CD38+ CD27+ Lin−)", "Makrophagen (Lin− CD64+)": "Macrophages (Lin− CD64+)"})[p] || p;
+const urteilName = u => ({"passt": "fits", "Biologie": "biology", "unklar": "unclear"})[u] || u;
+const tr = v => Math.asinh(v / COF);
+
+function invers(A) {
+  const n = A.length; const a = A.map((r, i) => r.concat(Array.from({length: n}, (_, j) => (i === j ? 1 : 0))));
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
+    const t = a[c]; a[c] = a[p]; a[p] = t;
+    const d = a[c][c];
+    for (let j = 0; j < 2 * n; j++) a[c][j] /= d;
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = a[r][c];
+      if (f !== 0) for (let j = 0; j < 2 * n; j++) a[r][j] -= f * a[c][j];
+    }
+  }
+  return a.map(r => r.slice(n));
+}
+function IplusK(KK) { return KK.map((r, i) => r.map((v, j) => v + (i === j ? 1 : 0))); }
+
+// recompute columns j (marker indices) of X and XU from X0: X[:, j] = X0[:, 0..M-1] * Minv[:, j]
+function rechne(Minv, spalten, Q, Z, TZ, n, nur) {
+  for (const j of spalten) {
+    const nz = [];
+    for (let l = 0; l < MA; l++) if (Math.abs(Minv[l][j]) > 1e-12) nz.push([l, Minv[l][j]]);
+    const m = nur ? nur.length : n;
+    for (let q = 0; q < m; q++) {
+      const i = nur ? nur[q] : q;
+      const o = i * NC; let s = 0;
+      for (const [l, w] of nz) s += Q[o + l] * w;
+      Z[o + j] = s; TZ[o + j] = tr(s);
+    }
+  }
+}
+// recompute only columns whose column in (I+K)^-1 changed, plus those computed provisionally while dragging (dirty)
+let MinvAlt = null; const schmutzig = new Set();
+function allesNeu() {
+  const Minv = invers(IplusK(K));
+  const cols = [...Array(MA).keys()].filter(j => !MinvAlt || schmutzig.has(j) || Minv.some((r, l) => r[j] !== MinvAlt[l][j]));
+  rechne(Minv, cols, X0, X, TX, N); rechne(Minv, cols, XU0, XU, TXU, NU);
+  MinvAlt = Minv; schmutzig.clear();
+}
+function startzustand() {
+  X.set(X0); XU.set(XU0); MinvAlt = null;   // afterwards all columns again
+  for (let i = 0; i < X0.length; i++) TX[i] = tr(X0[i]);
+  for (let i = 0; i < XU0.length; i++) TXU[i] = tr(XU0[i]);
+  const Minv = invers(IplusK(K0)); const alle = [...Array(MA).keys()];
+  rechne(Minv, alle, X0, XS, TXS, N);
+  for (let i = 0; i < X0.length; i++) if ((i % NC) >= MA) TXS[i] = tr(X0[i]);
+}
+
+// fixed axis limits per column from the initial state (0.05-99.95 % with margin, lower limit at least -1000)
+const GR = [];
+function grenzen() {
+  for (let j = 0; j < NC; j++) {
+    const v = []; for (let i = 0; i < N; i += Math.max(1, Math.floor(N / 20000))) v.push(TXS[i * NC + j]);
+    v.sort((a, b) => a - b); const q = p => v[Math.min(v.length - 1, Math.floor(p * v.length))];
+    const a = q(0.0005), b = q(0.9995), d = b - a || 1;
+    GR[j] = j >= M && D.anzeige[j - M] !== "AF" ? [Math.min(...v), Math.max(...v) + 0.05 * d] : [Math.min(a - 0.12 * d, tr(-1000)), b + 0.08 * d];
+  }
+}
+
+// populations (on the current, adjusted values; thresholds in arcsinh/cofactor units)
+const SW = D.schwellen;
+const posi = (i, m) => SW[m] != null && IX[m] != null && TX[i * NC + IX[m]] > SW[m];
+// populations from D.pops (rules per panel), otherwise the NK/T panel as in QN
+const POPS_NKT = {
+  "CD45+ alle": i => true,
+  "Lymphozyten": i => LY[i] === 1,
+  "T (CD3+)": i => LY[i] === 1 && posi(i, "CD3"),
+  "CD4-T": i => LY[i] === 1 && posi(i, "CD3") && posi(i, "CD4"),
+  "CD8-T": i => LY[i] === 1 && posi(i, "CD3") && !posi(i, "CD4") && posi(i, "CD8a"),
+  "CD4−CD8− T": i => LY[i] === 1 && posi(i, "CD3") && !posi(i, "CD4") && !posi(i, "CD8a"),
+  "γδ-T": i => LY[i] === 1 && posi(i, "CD3") && posi(i, "TCRgd"),
+  "NK (CD3− Lin− CD56+)": i => LY[i] === 1 && !posi(i, "CD3") && !posi(i, "Lineage") && posi(i, "CD56"),
+  "B (CD3− Lin+ HLA-DR+)": i => LY[i] === 1 && !posi(i, "CD3") && posi(i, "Lineage") && posi(i, "HLA-DR"),
+  "CD3− Lymphozyten": i => LY[i] === 1 && !posi(i, "CD3"),
+  "CD45+ ohne Lymphozyten": i => LY[i] === 0
+};
+const POPS = D.pops ? Object.fromEntries(D.pops.map(p => { const f = new Function("i", "LY", "posi", "return " + p.regel); return [p.name, i => f(i, LY, posi)]; })) : POPS_NKT;
+// cell clusters (computed when the page is built): flagged clusters (no real cells / one sample only) can be switched off in the tool;
+// clusters switched off are missing in all populations, images, detectors and the overview (unstained samples are not clustered).
+const CLZ = D.cluster ? dek(D.cluster, Uint8Array) : null, CLI = D.cluster_info || [];
+let CLAUS = new Uint8Array(256); for (const c of CLI) if (c.voreinst_aus) CLAUS[c.cluster] = 1;
+// draw artefacts in the pair image (own button). Membership is frozen when drawn (cell indices of the page);
+// "Artefakte aus der Rechnung nehmen" (default on): never adjust spillover towards artefact cells. Export as coordinates (text) or events (JSON/state).
+let ART = [], ARTZ = new Uint8Array(N), artNr = 0, ART_WEG = [];   // ART_WEG: deleted (e.g. resolved by adjustment), log only; ARTZ[i] = list position + 1 of the (last) artefact of the cell
+// one colour per artefact, legend in the image with the combination; artefact = suspicion (may be biology)
+const ARTFARBEN = ["#dc2626", "#7c3aed", "#0891b2", "#16a34a", "#db2777", "#ca8a04", "#2563eb", "#ea580c", "#0d9488", "#9333ea", "#65a30d", "#be123c"];
+const artFarbe = a => a.farbe || ARTFARBEN[(parseInt(String(a.id).replace(/\D/g, "")) - 1 + ARTFARBEN.length) % ARTFARBEN.length];
+const POPS_ROH = Object.assign({}, POPS);
+for (const k of Object.keys(POPS)) { const f = POPS[k]; POPS[k] = i => !(zust.artRaus && ARTZ[i]) && f(i); }
+if (CLZ) for (const k of Object.keys(POPS)) { const f = POPS[k]; POPS[k] = i => CLAUS[CLZ[i]] === 0 && f(i); }
+function clusterListe() {
+  const box = document.getElementById("cl_box"); if (!box) return;
+  if (!CLZ) { box.style.display = "none"; return; } box.style.display = "";
+  const alle = document.getElementById("cl_alle").checked;
+  const zeig = CLI.filter(c => alle || c.verdacht || c.artefakt || c.probenspezifisch || CLAUS[c.cluster]).sort((a, b) => (!!b.verdacht - !!a.verdacht) || (b.artefakt - a.artefakt) || (b.probenspezifisch - a.probenspezifisch) || (b.n - a.n));
+  const tt = document.getElementById("cl_titel"); if (tt) tt.textContent = CLI.some(c => c.verdacht) ? "Suspected artefacts – hide or show one by one" : "Cell clusters";
+  const nSeite = new Uint32Array(256); for (let i = 0; i < N; i++) nSeite[CLZ[i]]++;
+  document.getElementById("cl_liste").innerHTML = zeig.map(c => {
+    const art = [c.verdacht ? '<b style="color:#b45309">suspected (your drawing)</b>' : "", c.artefakt ? '<b style="color:#b91c1c">no real cells?</b>' : "", c.probenspezifisch ? `<b style="color:#b45309">only ${c.top_probe}</b> (${(100 * c.top_anteil).toFixed(0)} %)` : ""].filter(Boolean).join(" · ");
+    return `<div title="Cluster ${c.cluster}: positive ${c.positiv.join(", ") || "–"}"><label><input type="checkbox" data-cl="${c.cluster}" ${CLAUS[c.cluster] ? "checked" : ""}> out</label> ` +
+      `${c.name ? `<b style="color:${c.farbe || "inherit"}">${c.name}</b>` : "Cl " + c.cluster} · ${nSeite[c.cluster]} cells${c.n_voll ? ` (all data ${c.n_voll.toLocaleString("en-US")})` : ""} · CD45 ${c.cd45_rel.toFixed(2)}× · AF ${c.af_rel.toFixed(1)}× · ≥3 neg ${c.neg3_pct.toFixed(0)} %${art ? " · " + art : ""}` +
+      `<div class="klein" style="margin-left:22px">${c.positiv.slice(0, 7).join(", ") || "hardly any positive marker"}${c.top_probe && !c.probenspezifisch ? " · mostly from " + c.top_probe : ""}</div>` +
+      (c.hinweis ? `<div class="klein" style="margin-left:22px">${c.hinweis}</div>` : "") + `</div>`;
+  }).join("") || '<div class="klein">no flagged clusters</div>';
+  let nraus = 0; for (let i = 0; i < N; i++) if (CLAUS[CLZ[i]]) nraus++;
+  document.getElementById("cl_info").textContent = `${CLI.filter(c => CLAUS[c.cluster]).length} clusters out · ${nraus.toLocaleString("en-US")} cells (${(100 * nraus / N).toFixed(1)} %) · red = artefact rule, yellow = almost only one sample`;
+  document.querySelectorAll("#cl_liste [data-cl]").forEach(cb => cb.onchange = () => { CLAUS[+cb.dataset.cl] = cb.checked ? 1 : 0; clusterListe(); ansichtGewechselt(); });
+}
+let SEL = new Int32Array(0), SELU = new Int32Array(0);
+function probeOk(p) {
+  const z = zust.probe;
+  if (z === "alle") return true;
+  if (z === "Ad0" || z === "Ad1") return D.proben[p].ad === z;
+  if (z.startsWith("run:")) return D.proben[p].run === +z.slice(4);  // page with all runs
+  return String(p) === z;
+}
+function auswahl() {
+  const f = POPS[zust.pop]; const s = [];
+  for (let i = 0; i < N; i++) if (probeOk(PR[i]) && f(i)) s.push(i);
+  SEL = Int32Array.from(s); const u = [];
+  for (let i = 0; i < NU; i++) if (probeOk(PRU[i])) u.push(i);
+  SELU = Int32Array.from(u);
+}
+
+// detector for source s -> target t (marker indices) on the cell set sel
+function median(a) { if (!a.length) return NaN; const b = Float64Array.from(a).sort(); const h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; }
+function quantil(a, p) { const b = Float64Array.from(a).sort(); return b[Math.min(b.length - 1, Math.max(0, Math.floor(p * b.length)))]; }
+function detektor(sel, s, t) {
+  const ms = NAM[s], mt = NAM[t];
+  const st = SW[mt] != null ? SW[mt] : null;
+  const xs = [], yt = [], txs = [];
+  for (const i of sel) {
+    const o = i * NC;
+    if (st != null && TX[o + t] > st) continue;
+    xs.push(X[o + s]); yt.push(X[o + t]); txs.push(TX[o + s]);
+  }
+  if (xs.length < 80) return null;
+  let ss = SW[ms];
+  if (ss == null) ss = quantil(txs, 0.7);
+  const hell = [], dunkel = [];
+  for (let k = 0; k < xs.length; k++) (txs[k] > ss ? hell : dunkel).push(k);
+  if (hell.length < 60) return null;
+  hell.sort((a, b) => xs[a] - xs[b]);
+  const pk = [];
+  const mad = v => { const m = median(v); return 1.4826 * median(v.map(u => Math.abs(u - m))); };
+  if (dunkel.length >= 30) { const yy = dunkel.map(k => yt[k]); pk.push([median(dunkel.map(k => xs[k])), median(yy), mad(yy)]); }
+  const nb = 6;
+  for (let b = 0; b < nb; b++) {
+    const g = hell.slice(Math.floor(b * hell.length / nb), Math.floor((b + 1) * hell.length / nb));
+    const yy = g.map(k => yt[k]); pk.push([median(g.map(k => xs[k])), median(yy), mad(yy)]);
+  }
+  const st2 = [];
+  for (let a = 0; a < pk.length; a++) for (let b = a + 1; b < pk.length; b++) if (pk[b][0] !== pk[a][0]) st2.push((pk[b][1] - pk[a][1]) / (pk[b][0] - pk[a][0]));
+  const bsteig = median(st2);
+  const neg = dunkel.length >= 30 ? dunkel.map(k => yt[k]) : yt;
+  const mneg = median(neg); const breite = 1.4826 * median(neg.map(v => Math.abs(v - mneg)));
+  const q95 = quantil(hell.map(k => xs[k]), 0.95);
+  const stufe = Math.max(Math.min(breite / q95, 0.05), 0.0005);
+  return {b: bsteig, stufe: stufe, inStufen: bsteig / stufe, n: hell.length, punkte: pk, drift: bsteig * q95 / (breite || 1)};
+}
+
+// AF residue in the unstained samples: target t against AF amount in the paired unstained samples (no biology) - 6 AF classes (5th-95th percentile), medians, Theil-Sen
+function detektorU(t, selu) {
+  selu = selu || SELU; if (MA <= M || selu.length < 120) return null;
+  const af = [], y = []; for (const i of selu) { af.push(XU[i * NC + M]); y.push(XU[i * NC + t]); }
+  const q = a => { const b = Float64Array.from(a).sort(); return p => b[Math.min(b.length - 1, Math.floor(p * b.length))]; }, qa = q(af);
+  const kl = [0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95].map(qa), pk = [];
+  for (let k = 0; k < 6; k++) { const xs = [], ys = []; for (let i = 0; i < af.length; i++) if (af[i] >= kl[k] && af[i] < kl[k + 1]) { xs.push(af[i]); ys.push(y[i]); } if (xs.length >= 15) pk.push([median(xs), median(ys)]); }
+  if (pk.length < 4) return null;
+  const st = []; for (let a = 0; a < pk.length; a++) for (let b = a + 1; b < pk.length; b++) if (pk[b][0] !== pk[a][0]) st.push((pk[b][1] - pk[a][1]) / (pk[b][0] - pk[a][0]));
+  const b = median(st), my = median(y), br = 1.4826 * median(y.map(v => Math.abs(v - my))) || 1, spanne = kl[6] - kl[0];
+  const stufe = Math.max(Math.min(br / (kl[6] || 1), 0.05), 0.00001);
+  return {b, drift: b * spanne / br, inStufen: b / stufe, stufe, n: selu.length, punkte: pk};
+}
+// zero-line limit (preventive): smallest value of k[s->t] (subtraction) at which the spectrum of s still stays on the line (other values fixed)
+function grenzeAbzug(s, t) {
+  const KK = K.map(r => r.slice()), ok = k => { KK[s][t] = k; return unterLinie(spektrumNeu(s, KK)).length === 0; };
+  const k0 = K[s][t]; if (!ok(k0)) return null;
+  let a = k0, b = k0 - 1; for (let i = 0; i < 12 && ok(b); i++) b -= 2 * (a - b) || 1;
+  if (ok(b)) return -Infinity;
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; }
+  return a;
+}
+
+// drawing
+const cv = document.getElementById("plot"), cx = cv.getContext("2d");
+const TICKS = [-1e4, -1e3, 0, 1e3, 1e4, 1e5, 1e6], TLAB = ["−10⁴", "−10³", "0", "10³", "10⁴", "10⁵", "10⁶"];
+function farbe(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function dichte(xx, yy, lx, ly, nb) {
+  const H = new Float32Array(nb * nb); const fx = nb / (lx[1] - lx[0]), fy = nb / (ly[1] - ly[0]);
+  for (let k = 0; k < xx.length; k++) {
+    const i = Math.min(nb - 1, Math.max(0, Math.floor((xx[k] - lx[0]) * fx))), j = Math.min(nb - 1, Math.max(0, Math.floor((yy[k] - ly[0]) * fy)));
+    H[j * nb + i]++;
+  }
+  const sg = 1.4, r = 4, w = []; let ws = 0;
+  for (let d = -r; d <= r; d++) { const v = Math.exp(-d * d / (2 * sg * sg)); w.push(v); ws += v; }
+  const T = new Float32Array(nb * nb), G = new Float32Array(nb * nb);
+  for (let j = 0; j < nb; j++) for (let i = 0; i < nb; i++) { let s = 0; for (let d = -r; d <= r; d++) { const ii = i + d; if (ii >= 0 && ii < nb) s += H[j * nb + ii] * w[d + r]; } T[j * nb + i] = s / ws; }
+  for (let j = 0; j < nb; j++) for (let i = 0; i < nb; i++) { let s = 0; for (let d = -r; d <= r; d++) { const jj = j + d; if (jj >= 0 && jj < nb) s += T[jj * nb + i] * w[d + r]; } G[j * nb + i] = s / ws; }
+  return G;
+}
+function konturen(ctx, G, nb, stufen, px, py) {
+  ctx.beginPath();
+  for (const L of stufen) {
+    for (let j = 0; j < nb - 1; j++) for (let i = 0; i < nb - 1; i++) {
+      const a = G[j * nb + i], b = G[j * nb + i + 1], c = G[(j + 1) * nb + i + 1], d = G[(j + 1) * nb + i];
+      const code = (a > L) | ((b > L) << 1) | ((c > L) << 2) | ((d > L) << 3);
+      if (code === 0 || code === 15) continue;
+      const e0 = () => [i + (L - a) / (b - a), j], e1 = () => [i + 1, j + (L - b) / (c - b)];
+      const e2 = () => [i + (L - d) / (c - d), j + 1], e3 = () => [i, j + (L - a) / (d - a)];
+      const T = {1: [[e3, e0]], 2: [[e0, e1]], 3: [[e3, e1]], 4: [[e1, e2]], 5: [[e3, e0], [e1, e2]], 6: [[e0, e2]], 7: [[e3, e2]], 8: [[e2, e3]],
+                 9: [[e0, e2]], 10: [[e0, e1], [e2, e3]], 11: [[e1, e2]], 12: [[e1, e3]], 13: [[e0, e1]], 14: [[e0, e3]]}[code];
+      for (const [p, q] of T) { const P = p(), Q = q(); ctx.moveTo(px(P[0] + 0.5), py(P[1] + 0.5)); ctx.lineTo(px(Q[0] + 0.5), py(Q[1] + 0.5)); }
+    }
+  }
+  ctx.stroke();
+}
+// point cloud as one pixel image instead of thousands of fillRect calls; opacity per pixel as for overlapping
+// semi-transparent points (1 - prod(1 - a)). Without canvas image functions (test environment) fall back to fillRect.
+let OFF = null;
+function rasterPunkte(ctx, xx, yy, sx, sy, rl, rt, pw, ph, ps, alpha, rgb) {
+  const w = Math.max(1, Math.round(pw)), h = Math.max(1, Math.round(ph));
+  if (!OFF) OFF = document.createElement("canvas");
+  if (!OFF || typeof OFF.getContext !== "function" || typeof ctx.drawImage !== "function") return false;
+  OFF.width = w; OFF.height = h; const oc = OFF.getContext("2d");
+  if (!oc || typeof oc.createImageData !== "function") return false;
+  const img = oc.createImageData(w, h); if (!img || !img.data) return false;
+  const T = new Float32Array(w * h).fill(1), q = 1 - alpha, r = Math.max(1, Math.round(ps)), d = img.data;
+  for (let k = 0; k < xx.length; k++) {
+    const px = Math.round(sx(xx[k]) - rl - r / 2), py = Math.round(sy(yy[k]) - rt - r / 2);
+    for (let dy = 0; dy < r; dy++) { const yv = py + dy; if (yv < 0 || yv >= h) continue;
+      for (let dx = 0; dx < r; dx++) { const xv = px + dx; if (xv >= 0 && xv < w) T[yv * w + xv] *= q; } }
+  }
+  for (let i = 0; i < T.length; i++) if (T[i] < 1) { const o = 4 * i; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = Math.round(255 * (1 - T[i])); }
+  oc.putImageData(img, 0, 0); ctx.drawImage(OFF, rl, rt); return true;
+}
+// small screen or touch device: fewer points while dragging, at most 15,000 points at rest
+const HANDY = (typeof matchMedia === "function" && matchMedia("(max-width: 900px)").matches) || (typeof navigator !== "undefined" && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent || ""));
+const ZIEH_MAXP = HANDY ? 4000 : 12000, RUHE_MAXP = HANDY ? 15000 : 25000;   // cells drawn/computed while dragging (all cells on release)
+function bild(ctx, W, Hh, sel, xj, yj, opt) {
+  const TT = opt.vorher ? TXS : TX;
+  const lx = GR[xj], ly = GR[yj], rl = opt.rand ? 48 : 2, rb = opt.rand ? 40 : 2, rt = 6, rr = 8;
+  const pw = W - rl - rr, ph = Hh - rt - rb;
+  const sx = v => rl + (Math.min(Math.max(v, lx[0]), lx[1]) - lx[0]) / (lx[1] - lx[0]) * pw;
+  const sy = v => rt + ph - (Math.min(Math.max(v, ly[0]), ly[1]) - ly[0]) / (ly[1] - ly[0]) * ph;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, Hh);
+  if (opt.rand) {
+    ctx.strokeStyle = "#ececec"; ctx.lineWidth = 1; ctx.fillStyle = "#555"; ctx.font = "11px system-ui";
+    // tick label only if at least 26 px (x) or 14 px (y) away from the previous one; 0 has priority
+        const reihe = [2, 1, 3, 0, 4, 5, 6];
+    const gx = [], gy = [];
+    reihe.forEach(k => {
+      const vx = tr(TICKS[k]);
+      if ((xj < M || D.anzeige[xj - M] === "AF") && vx > lx[0] && vx < lx[1]) { ctx.beginPath(); ctx.moveTo(sx(vx), rt); ctx.lineTo(sx(vx), rt + ph); ctx.stroke(); if (gx.every(p => Math.abs(p - sx(vx)) >= 26)) { gx.push(sx(vx)); ctx.textAlign = "center"; ctx.fillText(TLAB[k], sx(vx), rt + ph + 14); } }
+      if ((yj < M || D.anzeige[yj - M] === "AF") && vx > ly[0] && vx < ly[1]) { ctx.beginPath(); ctx.moveTo(rl, sy(vx)); ctx.lineTo(rl + pw, sy(vx)); ctx.stroke(); if (gy.every(p => Math.abs(p - sy(vx)) >= 14)) { gy.push(sy(vx)); ctx.textAlign = "right"; ctx.fillText(TLAB[k], rl - 4, sy(vx) + 4); } }
+    });
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(rl, rt, pw, ph); ctx.clip();
+  if (opt.ungef) {
+    const ux = [], uy = []; for (const i of SELU) { ux.push(TXU[i * NC + xj]); uy.push(TXU[i * NC + yj]); }
+    if (!rasterPunkte(ctx, ux, uy, sx, sy, rl, rt, pw, ph, 2, 0.45, [217, 119, 6])) {
+      ctx.fillStyle = "rgba(217,119,6,0.45)";
+      for (let k = 0; k < ux.length; k++) ctx.fillRect(sx(ux[k]) - 1, sy(uy[k]) - 1, 2, 2); }
+  }
+  if (opt.detpunkte && opt.hilfslinie) {
+    // guide line: expectation for correct unmixing = flat at the level of the source-negative cells, band +-2 robust SD per brightness class (spreading)
+    const z0 = opt.detpunkte[0][1];
+    ctx.fillStyle = "rgba(16,185,129,0.16)"; ctx.beginPath();
+    opt.detpunkte.forEach(([u, , sd], k) => { const X1 = sx(tr(u)), Y1 = sy(tr(z0 + 2 * sd)); if (k) ctx.lineTo(X1, Y1); else ctx.moveTo(X1, Y1); });
+    for (let k = opt.detpunkte.length - 1; k >= 0; k--) { const [u, , sd] = opt.detpunkte[k]; ctx.lineTo(sx(tr(u)), sy(tr(z0 - 2 * sd))); }
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#059669"; ctx.lineWidth = 2; ctx.setLineDash([8, 4]); ctx.beginPath();
+    ctx.moveTo(sx(tr(opt.detpunkte[0][0])), sy(tr(z0))); ctx.lineTo(sx(tr(opt.detpunkte[opt.detpunkte.length - 1][0])), sy(tr(z0))); ctx.stroke(); ctx.setLineDash([]);
+  }
+  const maxp = ziehen && opt.rand ? Math.min(opt.maxp || RUHE_MAXP, ZIEH_MAXP) : (opt.maxp || RUHE_MAXP), schritt = Math.max(1, Math.floor(sel.length / maxp));
+  const xx = [], yy = [];
+  for (let k = 0; k < sel.length; k += schritt) { const o = sel[k] * NC; xx.push(TT[o + xj]); yy.push(TT[o + yj]); }
+  const ps = opt.punkt || 1.6;
+  if (!rasterPunkte(ctx, xx, yy, sx, sy, rl, rt, pw, ph, ps, opt.rand ? 0.33 : 0.45, [0, 0, 0])) {
+    ctx.fillStyle = opt.rand ? "rgba(0,0,0,0.33)" : "rgba(0,0,0,0.45)";
+    for (let k = 0; k < xx.length; k++) ctx.fillRect(sx(xx[k]) - ps / 2, sy(yy[k]) - ps / 2, ps, ps); }
+  if (opt.kontur && xx.length > 50 && !ziehen) {
+    const nb = 90, G = dichte(xx, yy, lx, ly, nb);
+    const fx = nb / (lx[1] - lx[0]), fy = nb / (ly[1] - ly[0]);
+    const dp = xx.map((v, k) => G[Math.min(nb - 1, Math.max(0, Math.floor((yy[k] - ly[0]) * fy))) * nb + Math.min(nb - 1, Math.max(0, Math.floor((v - lx[0]) * fx)))]).sort((a, b) => a - b);
+    const lev = [0.02, 0.05, 0.1, 0.2, 0.3, 0.5].map(p => dp[Math.floor(p * (dp.length - 1))]);
+    ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 1;
+    konturen(ctx, G, nb, lev, i => rl + i / nb * pw, j => rt + ph - j / nb * ph);
+  }
+  ctx.strokeStyle = "#9ca3af"; ctx.setLineDash([3, 3]); ctx.beginPath();
+  if (xj < MA) { ctx.moveTo(sx(0), rt); ctx.lineTo(sx(0), rt + ph); }
+  if (yj < MA) { ctx.moveTo(rl, sy(0)); ctx.lineTo(rl + pw, sy(0)); }
+  ctx.stroke();
+  if (opt.schwelle) {
+    ctx.strokeStyle = "#f59e0b"; ctx.setLineDash([6, 4]); ctx.beginPath();
+    if (xj < M && SW[NAM[xj]] != null) { ctx.moveTo(sx(SW[NAM[xj]]), rt); ctx.lineTo(sx(SW[NAM[xj]]), rt + ph); }
+    if (yj < M && SW[NAM[yj]] != null) { ctx.moveTo(rl, sy(SW[NAM[yj]])); ctx.lineTo(rl + pw, sy(SW[NAM[yj]])); }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  if (opt.detpunkte) {
+    ctx.fillStyle = "#d97706"; ctx.strokeStyle = "#d97706"; ctx.lineWidth = 2; ctx.beginPath();
+    opt.detpunkte.forEach(([u, v], k) => { const X1 = sx(tr(u)), Y1 = sy(tr(v)); if (k) ctx.lineTo(X1, Y1); else ctx.moveTo(X1, Y1); });
+    ctx.stroke();
+    opt.detpunkte.forEach(([u, v]) => { ctx.beginPath(); ctx.arc(sx(tr(u)), sy(tr(v)), 3.5, 0, 7); ctx.fill(); });
+  }
+  ctx.restore();
+  ctx.strokeStyle = "#b0b0b0"; ctx.lineWidth = 1; ctx.strokeRect(rl + 0.5, rt + 0.5, pw - 1, ph - 1);
+  if (opt.rand) {
+    ctx.fillStyle = "#1f2328"; ctx.font = "13px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(name(xj), rl + pw / 2, Hh - 6);
+    ctx.save(); ctx.translate(13, rt + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(name(yj), 0, 0); ctx.restore();
+  }
+}
+function name(j) { return j < M ? NAM[j] + " (" + D.fluor[j] + ")" : SPALTEN[j]; }
+
+let vorher = false, letzteDet = {};
+function hauptbild() {
+  const W = Math.min(620, Math.max(240, Math.min(document.querySelector("main").clientWidth, window.innerWidth - 32) - 70));
+  if (cv.width !== W || cv.height !== W) { cv.width = W; cv.height = W; }
+  document.getElementById("ay_s").style.height = (W - 60) + "px";
+  const det = letzteDet.yx;
+  bild(cx, W, W, SEL, zust.x, zust.y, {rand: true, kontur: true, ungef: zust.ungef, vorher: vorher, schwelle: true, detpunkte: det && !vorher ? det.punkte : null, hilfslinie: zust.hilfslinie});
+  cx.fillStyle = vorher ? "#dc2626" : "#6b7280"; cx.font = "12px system-ui"; cx.textAlign = "left";
+  cx.fillText((vorher ? "BEFORE · " : "") + SEL.length.toLocaleString("en-US") + " cells · " + popName(zust.pop), 54, 20);
+  if (!vorher && typeof verdachtImBild === "function") verdachtImBild();
+  if (!vorher && typeof artZeichnenImBild === "function") artZeichnenImBild();
+}
+
+// sliders
+const fmt = v => (Math.abs(v) < 1e-12 ? "0" : v.toFixed(4));
+const zielGesperrt = t => MA > M && t === M;   // target AF is not adjustable
+const keinSpillover = (s, t) => s < M && t < M && D.cos[s][t] < COS_MIN;   // marker pair without spectral overlap
+function richtungen() { return [["yx", zust.x, zust.y], ["xy", zust.y, zust.x]]; }
+function reglerAktualisieren() {
+  const B = parseFloat(document.getElementById("bereich").value);
+  const xm = zust.x < MA, ym = zust.y < MA, ok = xm && ym && zust.x !== zust.y;
+  for (const [r, s, t] of richtungen()) {
+    const box = document.getElementById("r_" + r); box.style.opacity = ok ? 1 : 0.4;
+    for (const el of box.querySelectorAll("input,button")) el.disabled = !ok;
+    const ach = document.getElementById(ACHSE[r]); ach.style.visibility = ok ? "visible" : "hidden";
+    if (!ok) { document.getElementById("r_" + r + "_t").textContent = "only between two markers"; document.getElementById("r_" + r + "_d").textContent = ""; continue; }
+    // target AF is not adjustable (AF is not a dye) - AF only as source ("target X - source AF")
+    if (zielGesperrt(t)) { box.style.opacity = 0.4; for (const el of box.querySelectorAll("input,button")) el.disabled = true; ach.style.visibility = "hidden";
+      document.getElementById("r_" + r + "_t").textContent = `Target AF cannot be adjusted – correct AF only as a source (target ${NAM[s]} – source AF)`; continue; }
+    // marker pair without spectral overlap: locked in the simple view, shown with a warning under "all sliders"
+    if (keinSpillover(s, t) && !zust.experte) { box.style.opacity = 0.4; for (const el of box.querySelectorAll("input,button")) el.disabled = true; ach.style.visibility = "hidden";
+      document.getElementById("r_" + r + "_t").innerHTML = `Target ${NAM[t]} – source ${NAM[s]}: <b>locked</b> – no spectral overlap (cosine ${D.cos[s][t].toFixed(2)}), the residue is not spillover. <span class="klein">(k = ${fmt(K[s][t])}; can only be changed under “All controls”)</span>`; continue; }
+    const k = K[s][t], BB = Math.max(B, Math.abs(k) * 1.2);
+    for (const sl of [document.getElementById("r_" + r + "_s"), document.getElementById(ACHSE[r] + "_s")]) { sl.min = -BB; sl.max = BB; sl.step = BB / 1000; sl.value = k; }
+    document.getElementById(ACHSE[r] + "_l").innerHTML = `<b>${NAM[t]}</b>–${NAM[s]}`;
+    document.getElementById(ACHSE[r] + "_v").textContent = fmt(k);
+    document.getElementById("r_" + r + "_n").value = k.toFixed(5);
+    document.getElementById("r_" + r + "_t").innerHTML = `Target <span style="color:var(--akzent)">${NAM[t]}</span> – source ${NAM[s]} <span class="klein">(k[${NAM[s]}→${NAM[t]}] = ${fmt(k)}, initial ${fmt(K0[s][t])})</span>` +
+      (keinSpillover(s, t) ? ` <span style="color:#b91c1c"><b>Caution:</b> no spectral overlap – a change removes biology rather than spillover</span>` : "");
+  }
+}
+function detektorAnzeigen() {
+  letzteDet = {};
+  const ok = zust.x < MA && zust.y < MA && zust.x !== zust.y;
+  for (const [r, s, t] of richtungen()) {
+    const el = document.getElementById("r_" + r + "_d");
+    if (!ok) { el.textContent = ""; continue; }
+    // target AF: no detector (AF has no negative population; AF as target only for counterpart compensation)
+    if (t === M && MA > M) { letzteDet[r] = null; el.innerHTML = '<span class="klein">Target AF: cannot be adjusted (AF is not a dye).</span>'; continue; }
+    const d = detektor(SEL, s, t); letzteDet[r] = d;
+    if (!d) { el.innerHTML = "Detector: too few target-negative or bright cells in this population."; continue; }
+    const art = d.inStufen > 0 ? '<span class="u">undercompensated</span>' : '<span class="o">overcompensated</span>';
+    // limit the suggestion at the zero line: subtract only until the source spectrum reaches the line; the rest is not spectrally explainable
+    let vk = K[s][t] + d.b, grenzText = "";
+    if (d.b < 0) { const lim = grenzeAbzug(s, t);
+      if (lim !== null && lim > -Infinity && vk < lim) { const KK = K.map(z => z.slice()); KK[s][t] = vk; const tief = Math.min(...spektrumNeu(s, KK));
+        grenzText = `<div style="margin-top:3px;color:#b45309">Full suggestion (k = ${vk.toFixed(4)}) would push the spectrum ${NAM[s]} to ${(100 * tief).toFixed(0)} % – physically impossible. ` +
+          `Allowed up to k = ${lim.toFixed(4)}; <b>the residue is not spillover</b> (check AF, biology or version).</div>`; vk = lim; } }
+    letzteDet[r].vk = vk;
+    if (keinSpillover(s, t)) {   // no suggestion without spectral overlap - the rest is biology/AF/artefact, not spillover
+      el.innerHTML = `Detector: residual slope ${d.b.toFixed(4)} = ${d.inStufen.toFixed(1)} steps, drift ${d.drift.toFixed(1)} widths. ` +
+        `<span style="color:#b45309"><b>Spillover impossible</b> (cosine ${D.cos[s][t].toFixed(2)} &lt; ${COS_MIN}): do not correct with the slider – biology, AF or artefact cells.</span>`;
+      continue;
+    }
+    el.innerHTML = `Detector: residual slope ${d.b.toFixed(4)} = ${d.inStufen.toFixed(1)} steps (step ${d.stufe.toFixed(4)}), drift ${d.drift.toFixed(1)} widths, ${d.n} bright cells → ${Math.abs(d.inStufen) >= 1 ? art : "flat"} ` +
+      `<button data-vorschlag="${r}">Suggestion k = ${vk.toFixed(4)}</button>` + grenzText;
+    if (s === M && MA > M) { const du = detektorU(t);
+      if (du) el.innerHTML += `<div style="margin-top:3px"><b>Unstained (AF only, no biology, more reliable):</b> drift ${du.drift.toFixed(1)} widths → <button data-vorschlagu="${r}" data-k="${(K[s][t] + du.b).toFixed(6)}">Suggestion from unstained k = ${(K[s][t] + du.b).toFixed(4)}</button></div>`; }
+  }
+  document.querySelectorAll("[data-vorschlag]").forEach(b => b.onclick = () => {
+    const r = b.dataset.vorschlag, [, s, t] = richtungen().find(q => q[0] === r);
+    setzeK(s, t, letzteDet[r].vk != null ? letzteDet[r].vk : K[s][t] + letzteDet[r].b, true);
+  });
+  document.querySelectorAll("[data-vorschlagu]").forEach(b => b.onclick = () => {
+    const r = b.dataset.vorschlagu, [, s, t] = richtungen().find(q => q[0] === r);
+    setzeK(s, t, parseFloat(b.dataset.k), true);
+  });
+}
+// balance per run for the open pair: in how many runs too little / too much / inconspicuous
+let bilanzTimer = null;
+function runBilanzBald() { clearTimeout(bilanzTimer); if ((D.runs || []).length > 1) bilanzTimer = setTimeout(runBilanz, 150); }
+function runBilanz() {
+  if (zust.x >= MA || zust.y >= MA || zust.x === zust.y) return;
+  for (const [r, s, t] of richtungen()) {
+    const el = document.getElementById("r_" + r + "_d"); if (!el || zielGesperrt(t)) continue;
+    let unter = 0, ueber = 0, flach = 0, ohne = 0;
+    for (const run of D.runs) {
+      const sels = POP_KRIT.map(p => { const f = POPS[p], z = []; for (let i = 0; i < N; i++) if (D.proben[PR[i]].run === run && probeOk(PR[i]) && f(i)) z.push(i); return Int32Array.from(z); });
+      let e = null;
+      if (s === M && MA > M) { const su = []; for (let i = 0; i < NU; i++) if (D.proben[PRU[i]].run === run && probeOk(PRU[i])) su.push(i); const du = detektorU(t, su); e = du ? (Math.abs(du.drift) >= 2 ? {vz: Math.sign(du.drift)} : {vz: 0}) : null; }
+      else { const ds = sels.map(sel => sel.length >= 100 ? detektor(sel, s, t) : null).filter(Boolean); e = ds.length < 2 ? null : (bewertePaar(sels, s, t) || {vz: 0}); }
+      if (!e) ohne++; else if (e.vz > 0) unter++; else if (e.vz < 0) ueber++; else flach++;
+    }
+    const alt = el.querySelector ? el.querySelector(".runbilanz") : null; if (alt && alt.parentNode) alt.parentNode.removeChild(alt);
+    const d = document.createElement("div"); d.className = "runbilanz klein"; d.style.marginTop = "3px";
+    d.innerHTML = `<b>Per run:</b> ${unter ? `<span class="u">${unter} too little</span>` : "0 too little"} · ${ueber ? `<span class="o">${ueber} too much</span>` : "0 too much"} · ${flach} inconspicuous` + (ohne ? ` · ${ohne} not evaluable` : "") +
+      (unter && ueber ? " – <b>inconsistent: cannot be corrected jointly</b>" : (unter + ueber === 0 ? " – fits in all runs" : ""));
+    el.appendChild(d);
+  }
+}
+function paarInfo() {
+  const x = zust.x, y = zust.y;
+  const c = x < MA && y < MA ? D.cos[x][y] : null;
+  document.getElementById("paarinfo").innerHTML = (c != null ? `Spectral similarity (cosine) ${NAM[x]}/${NAM[y]}: <b>${c.toFixed(2)}</b>` + (c < 0.2 ? " – hardly any overlap: residual spillover physically unlikely, rather biology/AF." : "") : "") +
+    (urteil[pk(x, y)] ? ` · Verdict: <b>${urteilName(urteil[pk(x, y)])}</b>` : "");
+  document.querySelectorAll("[data-st]").forEach(b => b.classList.toggle("an", urteil[pk(x, y)] === b.dataset.st));
+}
+// ---- artefacts ----
+let zeichnenAn = false, zug_pfad = null;
+function plotGeom() { const W = cv.width, rl = 48, rb = 40, rt = 6, rr = 8; return {rl, rt, pw: W - rl - rr, ph: cv.height - rt - rb}; }
+function pixelZuWert(px, py) { const g = plotGeom(), lx = GR[zust.x], ly = GR[zust.y];
+  return [lx[0] + (px - g.rl) / g.pw * (lx[1] - lx[0]), ly[0] + (g.rt + g.ph - py) / g.ph * (ly[1] - ly[0])]; }
+function wertZuPixel(vx, vy) { const g = plotGeom(), lx = GR[zust.x], ly = GR[zust.y];
+  return [g.rl + (vx - lx[0]) / (lx[1] - lx[0]) * g.pw, g.rt + g.ph - (vy - ly[0]) / (ly[1] - ly[0]) * g.ph]; }
+function imPolygon(x, y, P) { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xa, ya] = P[a], [xb, yb] = P[b];
+  if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) c = !c; } return c; }
+function vereinfachen(P, max) { if (P.length <= max) return P; const st = P.length / max, o = []; for (let k = 0; k < max; k++) o.push(P[Math.floor(k * st)]); return o; }
+function artMaske() { ARTZ = new Uint8Array(N); ART.forEach((a, k) => { for (const i of a.idx) ARTZ[i] = Math.min(255, k + 1); }); }
+// artefact from polygon (asinh coordinates of axes xj/yj): cells of the current population (without artefact exclusion) and sample selection, frozen
+function artefaktAusPolygon(xj, yj, P, extra) {
+  P = vereinfachen(P, 40); const f = POPS_ROH[zust.pop] || (() => true), idx = [];
+  for (let i = 0; i < N; i++) if (probeOk(PR[i]) && (!CLZ || CLAUS[CLZ[i]] === 0) && f(i) && imPolygon(TX[i * NC + xj], TX[i * NC + yj], P)) idx.push(i);
+  const jeRun = {}; for (const i of idx) { const r = "R" + (D.proben[PR[i]].run ?? ""); jeRun[r] = (jeRun[r] || 0) + 1; }
+  const kz = eintraege().filter(e => e.ziel === SPALTEN[xj] || e.ziel === SPALTEN[yj]).map(e => `${e.ziel}–${e.quelle} ${e.k}`);
+  ++artNr; const a = Object.assign({id: "A" + artNr, seite: SEITE_ID, farbe: ARTFARBEN[(artNr - 1) % ARTFARBEN.length], x: SPALTEN[xj], y: SPALTEN[yj], pop: zust.pop, probe: probeText(), poly: P.map(([u, v]) => [+u.toFixed(4), +v.toFixed(4)]),
+    idx, n: idx.length, je_run: jeRun, k_beim_zeichnen: kz, zeit: zeitText()}, extra || {});
+  ART.push(a); artMaske(); return a;
+}
+function probeText() { const z = zust.probe; if (z === "alle" || z === "Ad0" || z === "Ad1") return z; if (z.startsWith("run:")) return "Run " + z.slice(4); const p = D.proben[+z]; return p ? (p.label || p.well) : z; }
+function artListe() {
+  const el = document.getElementById("art_liste"), inf = document.getElementById("art_info"); if (!el) return;
+  let n = 0; for (let i = 0; i < N; i++) if (ARTZ[i]) n++;
+  inf.textContent = ART.length ? `${ART.length} suspected region(s), ${n.toLocaleString("en-US")} cells (${(100 * n / N).toFixed(1)} %)` + (zust.artRaus ? " – excluded from the calculation" : " – only marked (may be biology)") : "none yet – press “✏ Draw artefact” in the pair plot and draw an outline";
+  el.innerHTML = ART.map((a, k) => `<div data-art="${k}"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${artFarbe(a)};margin-right:4px"></span><b style="color:${artFarbe(a)}">${a.id}</b> ${a.y} / ${a.x} · ${a.n} cells · ${popName(a.pop)}${a.probe !== "alle" ? " · " + a.probe : ""} <button data-artweg="${k}" title="delete, e.g. resolved by adjustment" style="float:right;padding:0 6px;font-size:11px;color:var(--unter)">✕ delete</button></div>`).join("") +
+    (ART_WEG.length ? `<div class="klein" style="cursor:default">deleted/resolved: ${ART_WEG.map(a => a.id + " (" + a.y + " / " + a.x + ")").join(", ")}</div>` : "");
+  el.querySelectorAll("[data-art]").forEach(d => d.onclick = e => { if (e.target.dataset.artweg != null) return; const a = ART[+d.dataset.art]; if (IX[a.x] != null && IX[a.y] != null) zeigePaar(IX[a.x], IX[a.y]); });
+  el.querySelectorAll("[data-artweg]").forEach(d => d.onclick = e => { if (e && e.stopPropagation) e.stopPropagation(); artLoeschFrage(+d.dataset.artweg); });
+  artPaarKnoepfe();
+}
+// delete an artefact once it has been resolved by the combined adjustment - stays in the export as deleted/resolved
+function artLoeschen(k, grund) {
+  const a = ART[k]; if (!a) return;
+  ART.splice(k, 1); ART_WEG.push({id: a.id, x: a.x, y: a.y, pop: a.pop, n: a.n, farbe: artFarbe(a), grund: grund || "aufgelöst durch Nachjustierung", zeit: zeitText()});
+  artMaske(); artGeaendert();
+}
+function artLoeschFrage(k) { const a = ART[k]; if (a && confirm(`Artefact ${a.id} (${a.y} / ${a.x}, ${a.n} cells): delete, e.g. because it was resolved by adjustment?`)) artLoeschen(k, "aufgelöst durch Nachjustierung"); }
+function artPaarKnoepfe() {
+  const el = document.getElementById("art_paar"); if (!el) return;
+  const hier = ART.map((a, k) => [a, k]).filter(([a]) => a.x === SPALTEN[zust.x] && a.y === SPALTEN[zust.y]);
+  el.innerHTML = hier.length ? "Artefacts in this combination: " + hier.map(([a, k]) => `<button data-artweg2="${k}" style="border-color:${artFarbe(a)};color:${artFarbe(a)}">✕ ${a.id} delete (resolved)</button>`).join(" ") : "";
+  el.querySelectorAll("[data-artweg2]").forEach(b => b.onclick = () => artLoeschFrage(+b.dataset.artweg2));
+}
+function artGeaendert() { artListe(); speichere(); ansichtGewechselt(); }
+function artZeichnenImBild() {
+  if (!ART.length && !zug_pfad) return;
+  const sichtbar = ART.filter(a => (a.x === SPALTEN[zust.x] && a.y === SPALTEN[zust.y]));
+  // artefact cells of the current sample selection in the colour of their artefact
+  const lx = GR[zust.x], ly = GR[zust.y]; cx.globalAlpha = 0.7;
+  let z = 0; for (let i = 0; i < N && z < 8000; i++) if (ARTZ[i] && probeOk(PR[i])) { const vx = TX[i * NC + zust.x], vy = TX[i * NC + zust.y];
+    if (vx < lx[0] || vx > lx[1] || vy < ly[0] || vy > ly[1]) continue; const [px, py] = wertZuPixel(vx, vy); cx.fillStyle = artFarbe(ART[ARTZ[i] - 1]); cx.fillRect(px - 1, py - 1, 2.2, 2.2); z++; }
+  cx.globalAlpha = 1; cx.lineWidth = 1.5; cx.setLineDash([5, 3]); cx.font = "bold 12px system-ui"; cx.textAlign = "left";
+  for (const a of sichtbar) { cx.strokeStyle = artFarbe(a); cx.fillStyle = artFarbe(a); cx.beginPath(); a.poly.forEach(([u, v], k) => { const [px, py] = wertZuPixel(u, v); k ? cx.lineTo(px, py) : cx.moveTo(px, py); }); cx.closePath(); cx.stroke();
+    const [px, py] = wertZuPixel(a.poly[0][0], a.poly[0][1]); cx.fillText(a.id, px + 3, py - 3); }
+  cx.setLineDash([]); artLegende();
+  if (zug_pfad && zug_pfad.length > 1) { cx.strokeStyle = "#dc2626"; cx.lineWidth = 2; cx.beginPath(); zug_pfad.forEach(([u, v], k) => { const [px, py] = wertZuPixel(u, v); k ? cx.lineTo(px, py) : cx.moveTo(px, py); }); cx.stroke(); }
+}
+// suspicion groups from the builder: shown (not removed) in their colour, outline if the axes match
+function verdachtImBild() {
+  if (!CLZ) return; const V = CLI.filter(c => c.verdacht && !CLAUS[c.cluster]); if (!V.length) return;
+  const fa = {}; for (const c of V) fa[c.cluster] = c.farbe || "#b45309";
+  const f = POPS[zust.pop] || (() => true), lx = GR[zust.x], ly = GR[zust.y]; cx.globalAlpha = 0.8;
+  let z = 0; for (let i = 0; i < N && z < 8000; i++) { const g = CLZ[i]; if (!fa[g] || !probeOk(PR[i]) || !f(i)) continue; const vx = TX[i * NC + zust.x], vy = TX[i * NC + zust.y];
+    if (vx < lx[0] || vx > lx[1] || vy < ly[0] || vy > ly[1]) continue; const [px, py] = wertZuPixel(vx, vy); cx.fillStyle = fa[g]; cx.fillRect(px - 1.2, py - 1.2, 2.6, 2.6); z++; }
+  cx.globalAlpha = 1; cx.lineWidth = 1.5; cx.setLineDash([2, 3]); cx.font = "bold 12px system-ui"; cx.textAlign = "left";
+  for (const c of V) if (c.poly && c.x === SPALTEN[zust.x] && c.y === SPALTEN[zust.y]) { cx.strokeStyle = fa[c.cluster]; cx.fillStyle = fa[c.cluster]; cx.beginPath();
+    c.poly.forEach(([u, v], k) => { const [px, py] = wertZuPixel(u, v); k ? cx.lineTo(px, py) : cx.moveTo(px, py); }); cx.closePath(); cx.stroke();
+    const [px, py] = wertZuPixel(c.poly[0][0], c.poly[0][1]); cx.fillText(c.kurz || c.name, px + 3, py - 3); }
+  cx.setLineDash([]);
+}
+// small legend at the top right of the image: colour, number, combination (y / x) and population in which the artefact was drawn
+function artLegende() {
+  if (!ART.length) return; const g = plotGeom(); cx.font = "10px system-ui"; cx.textAlign = "left";
+  const zeilen = ART.map(a => ({a, t: `${a.id} ${a.y} / ${a.x} · ${popName(a.pop)}${a.probe !== "alle" ? " · " + a.probe : ""}`}));
+  const w = Math.min(g.pw - 8, 8 + 14 + Math.max(...zeilen.map(z => ((cx.measureText && cx.measureText(z.t)) || {}).width || z.t.length * 5))), h = 4 + 12 * zeilen.length;
+  const x0 = g.rl + g.pw - w - 4, y0 = g.rt + 22;
+  cx.fillStyle = "rgba(255,255,255,0.85)"; cx.fillRect(x0, y0, w, h); cx.strokeStyle = "#d1d5db"; cx.lineWidth = 1; cx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+  zeilen.forEach((z, k) => { const yy = y0 + 4 + 12 * k; cx.fillStyle = artFarbe(z.a); cx.fillRect(x0 + 4, yy + 1, 9, 9); cx.fillStyle = "#374151"; cx.fillText(z.t, x0 + 18, yy + 9); });
+  cx.fillStyle = "#6b7280"; cx.font = "9px system-ui";
+}
+function zeichenInfo() { const el = document.getElementById("zeichen_info"), b = document.getElementById("b_zeichnen"); if (!el || !b) return;
+  b.classList.toggle("zeichnen_an", zeichnenAn); b.textContent = zeichnenAn ? "✏ Drawing ON – press to finish" : "✏ Draw artefact"; cv.classList.toggle("zeichnen", zeichnenAn);
+  el.style.display = zeichnenAn ? "" : "none"; el.textContent = `Drawing mode: draw an outline around suspicious cells with the mouse button or finger held down (releasing closes it; suspicion only – may be biology). Included are cells of the population “${popName(zust.pop)}”, samples: ${popName(probeText())}.`; }
+function zeichnenInit() {
+  const b = document.getElementById("b_zeichnen"); if (!b) return;
+  b.onclick = () => { zeichnenAn = !zeichnenAn; zug_pfad = null; zeichenInfo(); };
+  const pos = e => { const r = cv.getBoundingClientRect ? cv.getBoundingClientRect() : {left: 0, top: 0, width: cv.width, height: cv.height};
+    return pixelZuWert((e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height); };
+  cv.addEventListener("pointerdown", e => { if (!zeichnenAn || zust.ansicht !== "paar") return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} zug_pfad = [pos(e)]; });
+  cv.addEventListener("pointermove", e => { if (!zeichnenAn || !zug_pfad) return; e.preventDefault(); const p = pos(e), l = zug_pfad[zug_pfad.length - 1];
+    const [a, b2] = wertZuPixel(p[0], p[1]), [c, d] = wertZuPixel(l[0], l[1]); if (Math.hypot(a - c, b2 - d) < 3) return; zug_pfad.push(p); hauptbild(); });
+  const ende = e => { if (!zeichnenAn || !zug_pfad) return; const P = zug_pfad; zug_pfad = null;
+    if (P.length < 3) { hauptbild(); return; }
+    const a = artefaktAusPolygon(zust.x, zust.y, P); statusZeigen(`Artefact ${a.id}: ${a.n} cells (${a.y} / ${a.x}) outlined`); artGeaendert(); };
+  cv.addEventListener("pointerup", ende); cv.addEventListener("pointercancel", () => { zug_pfad = null; hauptbild(); });
+  const ar = document.getElementById("art_raus"); if (ar) { ar.checked = zust.artRaus; ar.onchange = () => { zust.artRaus = ar.checked; artGeaendert(); }; }
+  const nh = document.getElementById("null_halt"); if (nh) { nh.checked = zust.nullHalt; nh.onchange = () => { zust.nullHalt = nh.checked; WUNSCH = null; speichere(); spektrenZeichnen(); }; }
+  zeichenInfo(); artListe();
+}
+function artText() {
+  const lin = v => Math.round(COF * Math.sinh(v));
+  return `${D.lauf} | Artefakt = Verdacht (kann Biologie sein) – prüfen, ob das Gate einem nicht-biologischen Cluster entspricht\n` + ART.map(a => `${D.lauf} | Artefakt ${a.id} | Farbe ${artFarbe(a)} | x = ${a.x}, y = ${a.y} | Population ${a.pop} | Proben ${a.probe} | n = ${a.n} (${Object.entries(a.je_run).map(([r, n]) => r + " " + n).join(", ")})` +
+    ` | asinh/${COF} Polygon: ${a.poly.map(([u, v]) => `(${u.toFixed(3)};${v.toFixed(3)})`).join(" ")} | linear: ${a.poly.map(([u, v]) => `(${lin(u)};${lin(v)})`).join(" ")}` +
+    (a.k_beim_zeichnen && a.k_beim_zeichnen.length ? ` | Korrektur beim Zeichnen: ${a.k_beim_zeichnen.join(", ")}` : "")).concat(
+    ART_WEG.map(a => `${D.lauf} | Artefakt ${a.id} gelöscht (${a.grund}) ${a.zeit} | x = ${a.x}, y = ${a.y} | Population ${a.pop} | n = ${a.n}`)).join("\n");
+}
+function artAusStand(liste) {
+  ART = []; artNr = 0;
+  for (const a of liste || []) { if (IX[a.x] == null || IX[a.y] == null) continue;
+    if (a.seite === SEITE_ID && Array.isArray(a.idx) && a.idx.every(i => i >= 0 && i < N)) { ART.push(Object.assign({}, a)); }
+    else { const alt = zust.pop; if (a.pop && POPS_ROH[a.pop]) zust.pop = a.pop; const b = artefaktAusPolygon(IX[a.x], IX[a.y], a.poly, {neu_berechnet: true}); ART.pop(); zust.pop = alt; ART.push(Object.assign(b, {id: a.id || b.id})); }
+    const nr = parseInt(String(a.id || "").replace(/\D/g, "")); if (nr > artNr) artNr = nr; }
+  for (const a of ART_WEG) { const nr = parseInt(String(a.id || "").replace(/\D/g, "")); if (nr > artNr) artNr = nr; }
+  artMaske();
+}
+
+const pk = (a, b) => [NAM[Math.min(a, b)], NAM[Math.max(a, b)]].join("|");
+
+let ziehen = false, nullHinweis = false, WUNSCH = null;   // WUNSCH = {s, t, k}: subtraction that the slider could not carry out at the zero line
+function setzeK(s, t, v, endgueltig) {
+  if (zielGesperrt(t)) return;   // target AF not adjustable
+  // the slider stops at the zero line: the source spectrum must not fall below zero; going back (larger k) is always possible
+  if (zust.nullHalt && v < K[s][t]) { const lim = grenzeAbzug(s, t); const unten = lim === null ? K[s][t] : lim;
+    if (unten > -Infinity && v < unten) { if (!WUNSCH || WUNSCH.s !== s || WUNSCH.t !== t || v < WUNSCH.k) WUNSCH = {s, t, k: v}; v = unten; if (!nullHinweis) { nullHinweis = true; if (typeof statusZeigen === "function") statusZeigen(`Zero line reached: spectrum ${NAM[s]} must not go below zero – k stays at ${unten.toFixed(4)}`); } } }
+  if (endgueltig) nullHinweis = false;
+  if (WUNSCH && (WUNSCH.s !== s || WUNSCH.t !== t || v > K[s][t] + 1e-12)) WUNSCH = null;
+  // undo: save the state before dragging or before a single action
+  if (!ziehen) { undo.push(K.map(r => r.slice())); detLauf++; clearTimeout(detTimer); }   // abort a running overview check
+  if (undo.length > 200) undo.shift();
+  K[s][t] = v;
+  if (endgueltig) { ziehen = false; nachAenderung(); }
+  else {
+    ziehen = true;
+    const Minv = invers(IplusK(K));
+    const sp = [zust.x, zust.y].filter(j => j < MA); sp.forEach(j => schmutzig.add(j));
+    // while dragging compute only the drawn cells (same step as in bild()); all cells on release
+    const schritt = Math.max(1, Math.floor(SEL.length / ZIEH_MAXP)), gez = [];
+    for (let k = 0; k < SEL.length; k += schritt) gez.push(SEL[k]);
+    rechne(Minv, sp, X0, X, TX, N, gez); rechne(Minv, sp, XU0, XU, TXU, NU, zust.ungef ? SELU : []);
+    hauptbild();
+    reglerAktualisierenNurZahl();   // spectra only on release
+  }
+}
+function reglerAktualisierenNurZahl() {
+  for (const [r, s, t] of richtungen()) {
+    if (zust.x >= MA || zust.y >= MA) continue;
+    document.getElementById("r_" + r + "_n").value = K[s][t].toFixed(5);
+    document.getElementById(ACHSE[r] + "_v").textContent = fmt(K[s][t]);
+    for (const id of ["r_" + r + "_s", ACHSE[r] + "_s"]) { const sl = document.getElementById(id); if (document.activeElement !== sl) sl.value = K[s][t]; }
+  }
+}
+function nachAenderung() {
+  allesNeu(); auswahl(); speichere(); reglerAktualisieren(); detektorAnzeigen(); runBilanzBald(); hauptbild(); paarInfo(); aenderungsliste(); spektrenBald(); restInfo();
+  if (zust.jeprobe) jeProbe();
+  if (zust.ansicht === "nxn") nxnZeichnen();
+  detektorAlleBald();
+}
+// axis sliders: next to the y axis = target y - source x, below the x axis = target x - source y
+const ACHSE = {yx: "ay", xy: "ax"};
+let zug = null, zugGeplant = false;
+const RAF = typeof requestAnimationFrame === "function" ? f => requestAnimationFrame(f) : f => setTimeout(f, 16);
+for (const r of ["yx", "xy"]) {
+  const st = () => { const q = richtungen().find(z => z[0] === r); return [q[1], q[2]]; };
+  for (const sl of [document.getElementById("r_" + r + "_s"), document.getElementById(ACHSE[r] + "_s")]) {
+    // bundle inputs per animation frame (some browsers fire very many input events)
+    sl.addEventListener("input", () => { const [s, t] = st(); zug = {s, t, v: parseFloat(sl.value)};
+      if (!zugGeplant) { zugGeplant = true; RAF(() => { zugGeplant = false; if (zug) { const z = zug; zug = null; setzeK(z.s, z.t, z.v, false); } }); } });
+    sl.addEventListener("change", () => { zug = null; const [s, t] = st(); setzeK(s, t, parseFloat(sl.value), true); });
+  }
+  document.getElementById("r_" + r + "_n").addEventListener("change", e => { const [s, t] = st(); const v = parseFloat(e.target.value); if (isFinite(v)) setzeK(s, t, v, true); });
+  document.getElementById("r_" + r + "_m").onclick = () => { const [s, t] = st(); const d = letzteDet[r]; setzeK(s, t, K[s][t] - (d ? d.stufe : 0.002), true); };
+  document.getElementById("r_" + r + "_p").onclick = () => { const [s, t] = st(); const d = letzteDet[r]; setzeK(s, t, K[s][t] + (d ? d.stufe : 0.002), true); };
+  document.getElementById("r_" + r + "_0").onclick = () => { const [s, t] = st(); setzeK(s, t, K0[s][t], true); };
+}
+document.getElementById("bereich").onchange = reglerAktualisieren;
+
+// verdicts
+document.querySelectorAll("[data-st]").forEach(b => b.onclick = () => {
+  const k = pk(zust.x, zust.y);
+  if (urteil[k] === b.dataset.st) delete urteil[k]; else urteil[k] = b.dataset.st;
+  speichere(); paarInfo(); aenderungsliste(); restInfo(); if (zust.ansicht === "nxn") nxnZeichnen();
+});
+
+// list of changes and export (convention: target first)
+function eintraege() {
+  const e = [];
+  // complete correction (including unchanged entries of a start state), so that the export alone is sufficient
+  for (let s = 0; s < MA; s++) for (let t = 0; t < MA; t++) if (s !== t && (Math.abs(K[s][t] - K0[s][t]) > 1e-9 || Math.abs(K[s][t]) > 1e-12)) e.push({ziel: NAM[t], quelle: NAM[s], k: +K[s][t].toFixed(6), k_ausgang: +K0[s][t].toFixed(6)});
+  return e;
+}
+function aenderungsliste() {
+  const e = eintraege(), el = document.getElementById("aenderungen");
+  const u = Object.entries(urteil);
+  el.innerHTML = e.map(z => `<div data-q="${z.quelle}" data-z="${z.ziel}"><b>${z.ziel}</b> – ${z.quelle}: ${fmt(z.k_ausgang)} → <b>${fmt(z.k)}</b></div>`).join("") +
+    u.map(([k, v]) => `<div data-q="${k.split("|")[0]}" data-z="${k.split("|")[1]}">${k.replace("|", " / ")}: <i>${v}</i></div>`).join("") ||
+    '<div class="klein">none yet</div>';
+  el.querySelectorAll("[data-q]").forEach(d => d.onclick = () => zeigePaar(IX[d.dataset.q], IX[d.dataset.z]));
+}
+function textExport() {
+  const e = eintraege(), jetzt = new Date(), z = new Date(jetzt - jetzt.getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace("T", " ");
+  let t = `QN-Nachjustierung | ${D.lauf} | ${D.fassung} | Seite ${D.erstellt} | Export ${z}\n`;
+  t += e.map(r => `${D.lauf} | ${r.ziel} – ${r.quelle} | k = ${r.k} | vorher ${r.k_ausgang}`).join("\n");
+  const u = Object.entries(urteil);
+  if (u.length) t += "\n" + u.map(([k, v]) => `${D.lauf} | ${k.replace("|", " / ")} | Urteil ${v}`).join("\n");
+  if (ART.length || ART_WEG.length) t += "\n" + artText();
+  for (let q = 0; q < MA; q++) { const v = spektrumNeu(q), V = unterLinie(v); if (V.length) t += `\n${D.lauf} | Spektrum ${NAM[q]} unter der Nulllinie in ${V.length} Detektor(en), min ${(100 * Math.min(...V.map(d => v[d]))).toFixed(1)} %`; }
+  if (CLZ && CLI.some(c => c.verdacht)) t += `\n${D.lauf} | Verdachtsgruppen beim Export ausgeblendet: ${CLI.filter(c => c.verdacht && CLAUS[c.cluster]).map(c => c.kurz || c.name).join(", ") || "keine"} | eingeblendet: ${CLI.filter(c => c.verdacht && !CLAUS[c.cluster]).map(c => c.kurz || c.name).join(", ") || "keine"}`;
+  return t;
+}
+function jsonExport() {
+  return JSON.stringify({werkzeug: "QN_01", lauf: D.lauf, fassung: D.fassung, seite_erstellt: D.erstellt, export: new Date().toISOString(),
+    quelle_gefaerbt: D.quelle_gefaerbt, start: D.start, marker: MK, eintraege: eintraege(), urteile: urteil, artefakte: artExport()}, null, 1);
+}
+// artefacts with events (sample, event index in the FCS file) for the later cluster exclusion
+const EV = D.ereignis ? dek(D.ereignis, Uint32Array) : null;
+function artExport() { return ART.map(a => Object.assign({}, a, {idx: Array.from(a.idx), ereignisse: EV ? Array.from(a.idx, i => [D.proben[PR[i]].label || D.proben[PR[i]].well, EV[i]]) : []})); }
+function _artDummy() {
+}
+function zeigeText(t, titel, hilfe, ok) {
+  document.getElementById("tb_titel").textContent = titel; document.getElementById("tb_hilfe").textContent = hilfe;
+  const f = document.getElementById("textfeld"); f.value = t; f.readOnly = !ok;
+  document.getElementById("tb_ok").style.display = ok ? "" : "none"; document.getElementById("tb_ok").onclick = () => { ok(f.value); document.getElementById("textbox").style.display = "none"; };
+  document.getElementById("textbox").style.display = "flex"; f.focus(); if (!ok) f.select();
+}
+document.getElementById("tb_zu").onclick = () => document.getElementById("textbox").style.display = "none";
+document.getElementById("b_export").onclick = () => { const t = textExport(); const u_ = unterNullListe(); if (u_.length) statusZeigen(`<span class="magenta">Caution: ${u_.length} spectra still below zero (${u_.map(q => NAM[q]).join(", ")}) – the final state must be above zero</span>`); try { navigator.clipboard.writeText(t); } catch (e) {} zeigeText(t, "Selection as text", "– copy and save as a text file (target – source).", null); };
+document.getElementById("b_json").onclick = () => {
+  // JSON export = complete state (can be reloaded with "Stand-Datei laden...")
+  const b = new Blob([JSON.stringify(Object.assign(JSON.parse(jsonExport()), stand("Export")), null, 1)], {type: "application/json"}); const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = `QN_auswahl_${D.lauf.replace(/\W+/g, "_")}_${new Date().toISOString().slice(0, 16).replace(/\D/g, "")}.json`; a.click();
+};
+document.getElementById("b_import").onclick = () => zeigeText("", "Paste selection", "– JSON export or text export of this page.", v => {
+  try {
+    let e = [], u = {}, artNeu = [];
+    if (v.trim().startsWith("{")) { const j = JSON.parse(v); e = j.eintraege || []; u = j.urteile || {}; artNeu = j.artefakte || []; }
+    else for (const z of v.split("\n")) {
+      const m = z.match(/\|\s*(\S+)\s*–\s*(\S+)\s*\|\s*k\s*=\s*([-0-9.eE]+)/); if (m) e.push({ziel: m[1], quelle: m[2], k: parseFloat(m[3])});
+      const n = z.match(/\|\s*(\S+)\s*\/\s*(\S+)\s*\|\s*Urteil\s+(\S+)/); if (n) u[n[1] + "|" + n[2]] = n[3];
+      const a = z.match(/Artefakt\s+(A\d+)\s*\|(?:\s*Farbe\s+\S+\s*\|)?\s*x = (.+?), y = (.+?)\s*\|\s*Population (.+?)\s*\|.*?Polygon:\s*((?:\([-0-9.]+;[-0-9.]+\)\s*)+)/);
+      if (a) artNeu.push({id: a[1], x: a[2], y: a[3], pop: a[4], poly: [...a[5].matchAll(/\(([-0-9.]+);([-0-9.]+)\)/g)].map(m => [+m[1], +m[2]])});
+    }
+    undo.push(K.map(r => r.slice()));
+    for (const r of e) if (IX[r.quelle] != null && IX[r.ziel] != null) K[IX[r.quelle]][IX[r.ziel]] = r.k;
+    Object.assign(urteil, u); if (artNeu.length) { artAusStand(ART.concat(artNeu.filter(a => !ART.some(b => b.id === a.id)))); artListe(); } nachAenderung();
+  } catch (err) { alert("Nicht lesbar: " + err); }
+});
+document.getElementById("b_undo").onclick = () => { if (undo.length) { K = undo.pop(); nachAenderung(); } };
+document.getElementById("b_reset").onclick = () => { if (confirm("Discard all changes and verdicts of this page?")) { undo.push(K.map(r => r.slice())); K = K0.map(r => r.slice()); urteil = {}; nachAenderung(); } };
+
+function speichere() { try { localStorage.setItem(SCHL, JSON.stringify({K: K, urteil: urteil, zust: zust, zeit: zeitText(), cl_aus: Array.from(CLAUS), art: ART.map(a => Object.assign({}, a, {idx: Array.from(a.idx)})), art_weg: ART_WEG})); } catch (e) {} if (typeof ordnerSichernBald === "function") ordnerSichernBald(); }
+function lade() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SCHL) || "null");
+    if (s && s.K && s.K.length === MA) { K = s.K; if (MA > M) for (let q = 0; q < MA; q++) K[q][M] = K0[q][M]; urteil = s.urteil || {}; Object.assign(zust, s.zust || {}); if (s.cl_aus && s.cl_aus.length === 256) CLAUS = Uint8Array.from(s.cl_aus); if (Array.isArray(s.art)) artAusStand(s.art); if (Array.isArray(s.art_weg)) ART_WEG = s.art_weg; }
+  } catch (e) {}
+}
+
+// critical pairs automatically: detector per pair in several populations (principle: a spillover error must be the same in all clusters).
+// critical = same direction in >= 2 measurable populations, each |residual slope| >= 1 step, median |drift| >= 1 width;
+// red only for a strong, unambiguous finding: >= 3 populations, median |drift| >= 3 widths, spectrally plausible (cosine >= COS_MIN); other conspicuous pairs dashed grey.
+// The sample selection (all/Ad0/Ad1/sample) is respected.
+let KRIT = {}, detLauf = 0, detTimer = null, kritBereit = false, naechstWartet = false;   // kritBereit = first background check finished
+const COS_MIN = 0.2, POP_KRIT = D.pop_krit || ["CD4-T", "CD8-T", "γδ-T", "NK (CD3− Lin− CD56+)", "B (CD3− Lin+ HLA-DR+)"];
+function kritPaar(a, b) {
+  const l = [KRIT[a + "," + b], KRIT[b + "," + a]].filter(Boolean);
+  return {plaus: l.some(e => e.plaus), alle: l};
+}
+// assessment of a pair in a cell selection per population; null = inconspicuous
+function bewertePaar(sels, s, t) {
+  const ds = sels.map(sel => sel.length >= 100 ? detektor(sel, s, t) : null).filter(Boolean);
+  if (ds.length < 2) return null;
+  const vz = ds.map(d => Math.sign(d.inStufen));
+  if (!vz.every(v => v === vz[0]) || !ds.every(d => Math.abs(d.inStufen) >= 1)) return null;
+  const dr = ds.map(d => Math.abs(d.drift)).sort((a, b) => a - b), med = dr[dr.length >> 1];
+  if (med < 1) return null;
+  const d = ds.reduce((a, b) => (Math.abs(b.drift) > Math.abs(a.drift) ? b : a));
+  return {inStufen: d.inStufen, drift: vz[0] * med, b: d.b, n_pop: ds.length, med, vz: vz[0]};
+}
+// pages with several runs are checked PER RUN in the pooled view;
+// red only if spectrally plausible and conspicuous in the SAME direction in >= RUNS_MIN runs (otherwise pooling/run artefact).
+// suggested k = median of the runs in this direction, drift = median of the run drifts.
+const RUNS_MIN = D.runs_min || 4;
+const mehrRuns = () => (D.runs || []).length > 1 && (zust.probe === "alle" || zust.probe === "Ad0" || zust.probe === "Ad1");
+const medianZ = v => { const a = v.slice().sort((x, y) => x - y); return a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2; };
+async function detektorAlleRuns(mein, info) {
+  const erg = {}, R = D.runs; let tFrei = performance.now();
+  const selsR = R.map(r => POP_KRIT.map(p => { const f = POPS[p], z = []; for (let i = 0; i < N; i++) if (D.proben[PR[i]].run === r && probeOk(PR[i]) && f(i)) z.push(i); return Int32Array.from(z); }));
+  const zusammen = (res, s, t, af) => {
+    const ok = res.filter(Boolean); if (!ok.length) return;
+    const pos = ok.filter(e => e.vz > 0), neg = ok.filter(e => e.vz < 0), g = pos.length >= neg.length ? pos : neg;
+    if (g.length < 2) return;
+    erg[s + "," + t] = {s, t, d: {inStufen: g[0].inStufen, drift: g[0].vz * medianZ(g.map(e => Math.abs(e.drift))), b: medianZ(g.map(e => e.b))},
+      n_pop: `${g.length}/${ok.length} Runs`, n_runs: g.length, plaus: (af || D.cos[s][t] >= COS_MIN) && g.length >= RUNS_MIN, af: !!af};
+  };
+  for (let s = 0; s < M; s++) {
+    for (let t = 0; t < M; t++) { if (s !== t) zusammen(selsR.map(sels => bewertePaar(sels, s, t)), s, t, false);
+      if (performance.now() - tFrei > 12) { await new Promise(r => setTimeout(r, 0)); tFrei = performance.now(); if (mein !== detLauf) return null; } }
+    if (info) info.textContent = `Detector running (per run) … source ${s + 1}/${M}`;
+    await new Promise(r => setTimeout(r, 0));
+    if (mein !== detLauf) return null;
+  }
+  // AF -> marker per run on the unstained samples (|drift| >= 2)
+  if (MA > M) {
+    const seluR = R.map(r => { const z = []; for (let i = 0; i < NU; i++) if (D.proben[PRU[i]].run === r && probeOk(PRU[i])) z.push(i); return z; });
+    for (let t = 0; t < M; t++) zusammen(seluR.map(su => { const du = detektorU(t, su); return du && Math.abs(du.drift) >= 2 ? {inStufen: du.inStufen, drift: du.drift, b: du.b, vz: Math.sign(du.drift) || 1} : null; }), M, t, true);
+  }
+  return erg;
+}
+async function detektorAlle() {
+  const mein = ++detLauf, info = document.getElementById("nxninfo");
+  let erg = {};
+  const lg = document.getElementById("leg_krit");
+  if (lg) lg.textContent = mehrRuns() ? `critical (same direction in ≥ ${RUNS_MIN} of ${D.runs.length} runs, spectrally plausible)` : "critical (≥ 3 populations agree, drift ≥ 3, spectrally plausible)";
+  if (mehrRuns()) { erg = await detektorAlleRuns(mein, info); if (erg === null) return; }
+  else {
+  const sels = POP_KRIT.map(p => { const f = POPS[p], z = []; for (let i = 0; i < N; i++) if (probeOk(PR[i]) && f(i)) z.push(i); return Int32Array.from(z); });
+  let tFrei = performance.now();
+  for (let s = 0; s < M; s++) {
+    for (let t = 0; t < M; t++) {
+      if (performance.now() - tFrei > 12) { await new Promise(r => setTimeout(r, 0)); tFrei = performance.now(); if (mein !== detLauf) return; }
+      if (s === t) continue;
+      const ds = sels.map(sel => sel.length >= 100 ? detektor(sel, s, t) : null).filter(Boolean);
+      if (ds.length < 2) continue;
+      const vz = ds.map(d => Math.sign(d.inStufen));
+      if (!vz.every(v => v === vz[0]) || !ds.every(d => Math.abs(d.inStufen) >= 1)) continue;
+      const dr = ds.map(d => Math.abs(d.drift)).sort((a, b) => a - b), med = dr[dr.length >> 1];
+      if (med < 1) continue;
+      const d = ds.reduce((a, b) => (Math.abs(b.drift) > Math.abs(a.drift) ? b : a));
+      erg[s + "," + t] = {s, t, d: {inStufen: d.inStufen, drift: vz[0] * med, b: d.b}, n_pop: ds.length, plaus: D.cos[s][t] >= COS_MIN && ds.length >= 3 && med >= 3};
+    }
+    if (info) info.textContent = `Detector running … source ${s + 1}/${M}`;
+    await new Promise(r => setTimeout(r, 0));
+    if (mein !== detLauf) return;
+  }
+  // AF -> marker: residue in the unstained samples, critical from |drift| >= 2 widths
+  if (MA > M) for (let t = 0; t < M; t++) { const du = detektorU(t); if (du && Math.abs(du.drift) >= 2) erg[M + "," + t] = {s: M, t, d: {inStufen: du.inStufen, drift: du.drift, b: du.b}, n_pop: "unstained", plaus: true, af: true}; }
+  }
+  // not spectrally explainable: the subtraction needed would push the source spectrum far below the zero line (admissible < 50 % of the subtraction needed)
+  for (const e of Object.values(erg)) { if (!e.plaus || e.af || !(e.d.b < 0)) continue; const lim = grenzeAbzug(e.s, e.t);
+    if (lim !== null && lim > -Infinity && (K[e.s][e.t] - lim) < 0.5 * (-e.d.b)) e.unerkl = true; }
+  KRIT = erg; kritBereit = true; naechstKnopf(); const l = Object.values(erg); const np = l.filter(e => e.plaus).length;
+  if (naechstWartet) { naechstWartet = false; setTimeout(naechstesKritisch, 0); }
+  if (info) info.textContent = `${np} critical directed pairs (red), ${l.length - np} weaker (only in the list on the left) · ` + (mehrRuns() ? `check per run (${D.runs.length} runs, red from ${RUNS_MIN} in agreement)` : `check in ${POP_KRIT.length} populations`);
+  rahmenSetzen(); auffaelligListe(); reiterZeichnen(); restInfo();
+}
+function restInfo() { const el = document.getElementById("rest_info"); if (!el) return; const u = unterNullListe();
+  el.innerHTML = `${kritischOffen().length} critical pairs left` + (u.length ? ` · <span class="magenta">${u.length} spectra below zero: ${u.map(q => NAM[q]).join(", ")} – correct before export</span>` : " · all spectra above zero ✓"); }
+function unterNullListe() { const l = []; for (let q = 0; q < MA; q++) if (unterLinie(spektrumNeu(q)).length) l.push(q); return l; }
+function detektorAlleBald() { clearTimeout(detTimer); detTimer = setTimeout(detektorAlle, 300); }
+function rahmenSetzen() {
+  document.querySelectorAll("#nxn canvas").forEach(c => {
+    const x = +c.dataset.x, y = +c.dataset.y, k = kritPaar(x, y);
+    // only critical pairs red; weaker ones only in the list
+    const fertig = k.plaus && erledigt(x, y);
+    c.classList.toggle("krit", k.plaus && !fertig); c.classList.toggle("erledigt", fertig); c.classList.toggle("kritb", false);
+    c.classList.toggle("unerkl", k.alle.some(e => e.unerkl));
+    c.title = `${NAM[y]} (y) against ${NAM[x]} (x)` + k.alle.map(e => ` · ${NAM[e.t]} – ${NAM[e.s]} ${e.d.inStufen > 0 ? "under" : "over"} (drift ${e.d.drift.toFixed(1)}, cos ${D.cos[e.s][e.t].toFixed(2)})`).join("") + (urteil[pk(x, y)] ? " · " + urteilName(urteil[pk(x, y)]) : "");
+  });
+}
+function auffaelligListe() {
+  const erg = Object.values(KRIT).sort((a, b) => (b.plaus - a.plaus) || (Math.abs(b.d.drift) - Math.abs(a.d.drift)));
+  document.getElementById("suchinfo").textContent = mehrRuns()
+    ? `${erg.length} directed pairs conspicuous (same direction in ≥ 2 runs; per run: ≥ 2 populations agree, median drift ≥ 1 width); red = agreement in ≥ ${RUNS_MIN} runs and spectrally plausible (cos ≥ ${COS_MIN}); drift and suggestion = median of the runs.`
+    : `${erg.length} directed pairs conspicuous (same direction in ≥ 2 populations, each ≥ 1 step, median drift ≥ 1 width); red = strong (≥ 3 populations, drift ≥ 3) and spectrally plausible (cos ≥ ${COS_MIN}).`;
+  document.getElementById("auffaellig").innerHTML = erg.slice(0, 80).map(e => `<div data-s="${e.s}" data-t="${e.t}" style="${e.plaus ? "" : "opacity:.6"}"><b>${NAM[e.t]}</b> – ${NAM[e.s]} ` +
+    `<span style="color:${e.d.inStufen > 0 ? "var(--unter)" : "var(--ueber)"}">${e.d.inStufen > 0 ? "under" : "over"}</span> · drift ${e.d.drift.toFixed(1)} · ${typeof e.n_pop === "string" ? e.n_pop : e.n_pop + " Pop."} · cos ${D.cos[e.s][e.t].toFixed(2)}</div>`).join("") || '<div class="klein">nothing conspicuous</div>';
+  document.querySelectorAll("#auffaellig [data-s]").forEach(d => d.onclick = () => zeigePaar(+d.dataset.s, +d.dataset.t));
+}
+document.getElementById("b_suche").onclick = () => detektorAlle();
+
+// spectra with zero line: S_new(source s) = S_s + sum_t K[s][t]*S_t (bead spectra, Linf = 1);
+// values < -EPS count as below the line; compensation only via data-supported ("green") partners c with +dk <= residual slope b(s->c).
+const SP = D.spektren, NDET = SP[0].length, EPS = 0.01, LASFARBE = {DUV: "#ede9fe", UV: "#e0e7ff", V: "#dbeafe", B: "#dcfce7", YG: "#fef9c3", R: "#fee2e2"};
+function spektrumNeu(s, KK) {
+  KK = KK || K; const v = SP[s].slice();
+  for (let t = 0; t < MA; t++) { const k = KK[s][t]; if (t !== s && k) for (let d = 0; d < NDET; d++) v[d] += k * SP[t][d]; }
+  return v;
+}
+function unterLinie(v) { const l = []; for (let d = 0; d < NDET; d++) if (v[d] < -EPS) l.push(d); return l; }
+function kandidaten(s, V) {
+  const erg = [];
+  for (let c = 0; c < MA; c++) {
+    if (c === s || zielGesperrt(c)) continue;
+    let fuell = 0; for (const d of V) fuell = Math.max(fuell, SP[c][d]);
+    if (fuell < 0.05) continue;
+    const dd = detektor(SEL, s, c);
+    const gruen = !!(dd && dd.b > 0 && dd.inStufen >= 0.5);
+    erg.push({c, fuell, gruen, b: dd ? dd.b : 0, stufen: dd ? dd.inStufen : null});
+  }
+  return erg.sort((a, b) => (b.gruen - a.gruen) || (b.fuell - a.fuell));
+}
+function ausgleichVorschlag(s) {
+  let v = spektrumNeu(s); const kand = kandidaten(s, unterLinie(v)).filter(k => k.gruen && !(K[s][k.c] - K0[s][k.c] < -1e-9));
+  const add = {}, cap = {}; kand.forEach(k => { add[k.c] = 0; cap[k.c] = k.b; });
+  // skip detectors without an available counterpart
+  const gesperrt = new Set();
+  for (let it = 0; it < 800; it++) {
+    let dmin = -1, vmin = -EPS;
+    for (let d = 0; d < NDET; d++) if (!gesperrt.has(d) && v[d] < vmin) { vmin = v[d]; dmin = d; }
+    if (dmin < 0) break;
+    let best = null;
+    for (const k of kand) if (cap[k.c] - add[k.c] > 1e-7 && SP[k.c][dmin] > 0.02 && (!best || SP[k.c][dmin] > SP[best][dmin])) best = k.c;
+    if (best === null) { gesperrt.add(dmin); continue; }
+    const step = Math.min((-EPS - v[dmin]) / SP[best][dmin] + 1e-6, cap[best] - add[best]);
+    add[best] += step; for (let d = 0; d < NDET; d++) v[d] += step * SP[best][d];
+  }
+  let mn = Infinity; for (const x of v) mn = Math.min(mn, x);
+  const loch = w => { let f = 0; for (const x of w) if (x < -EPS) f += -EPS - x; return f; }, l0 = loch(spektrumNeu(s));
+  return {add: Object.fromEntries(Object.entries(add).filter(([, x]) => x > 1e-7)), rest_min: mn, geloest: mn >= -EPS - 1e-9, anteil: l0 > 0 ? 1 - loch(v) / l0 : 0};
+}
+const GEGENFARBE = ["#16a34a", "#0891b2", "#ca8a04", "#9333ea", "#db2777"];
+function gegenspieler(s) {
+  // causes (own subtraction) separated; effect per counterpart =
+  // share of the gap it closes with a data-supported amount (<= residual slope); "effective" = green and effect >= 10 %; ordered by effect.
+  const v = spektrumNeu(s), V = unterLinie(v); if (!V.length) return {v, V, liste: [], ursachen: [], wirksam: []};
+  const need = V.map(d => -EPS - v[d]), loch = need.reduce((a, b) => a + b, 0);
+  const ursachen = [];
+  for (let t = 0; t < MA; t++) { if (t === s) continue; const dk = K[s][t] - K0[s][t]; if (dk < -1e-9 && V.some(d => SP[t][d] > 0.02)) ursachen.push({t, dk}); }
+  const vs = ausgleichVorschlag(s);
+  const liste = kandidaten(s, V).filter(k => !ursachen.some(u => u.t === k.c)).map(k => {
+    const cap = k.gruen ? k.b : 0; let f = 0; V.forEach((d, i) => { f += Math.min(need[i], cap * SP[k.c][d]); });
+    return {...k, wirkung: loch > 0 ? f / loch : 0, ziel_k: K[s][k.c] + (k.gruen ? Math.min(k.b, Math.max(...V.map((d, i) => SP[k.c][d] > 0.02 ? need[i] / SP[k.c][d] : 0))) : 0)};
+  }).sort((a, b) => (b.gruen - a.gruen) || (b.wirkung - a.wirkung)).slice(0, 6)
+    .map((k, i) => ({...k, farbe: GEGENFARBE[i % GEGENFARBE.length], dk: k.gruen ? Math.min(k.b, Math.max(...V.map((d, j) => SP[k.c][d] > 0.02 ? need[j] / SP[k.c][d] : 0))) : 0}));
+  const wirksam = liste.filter(k => k.gruen && k.wirkung >= 0.1);
+  return {v, V, liste, ursachen, wirksam, vs, loch};
+}
+function abzugZuruecknehmen(s, t) {
+  // smallest withdrawal of the subtraction k[s->t] (towards the start) at which the spectrum of s reaches the line again (bisection)
+  const k0 = K0[s][t], k1 = K[s][t]; const KK = K.map(r => r.slice());
+  const ok = k => { KK[s][t] = k; return unterLinie(spektrumNeu(s, KK)).length === 0; };
+  if (!ok(k0)) return k0;
+  let a = k1, b = k0; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (ok(m)) b = m; else a = m; }
+  return b;
+}
+// if the slider stops at the line, the desired subtraction is
+// computed virtually (dashed magenta) and counterparts are searched for this gap; "Ausgleich übernehmen und weiter abziehen".
+function mitK(KK, f) { const alt = K; K = KK; try { return f(); } finally { K = alt; } }
+function wunschK() { const KK = K.map(z => z.slice()); KK[WUNSCH.s][WUNSCH.t] = WUNSCH.k; return KK; }
+function wunschAusgleich() {
+  if (!WUNSCH) return false; const {s, t, k} = WUNSCH, w = mitK(wunschK(), () => ausgleichVorschlag(s));
+  undo.push(K.map(z => z.slice()));
+  for (const [c, x] of Object.entries(w.add)) K[s][+c] += x;
+  const lim = grenzeAbzug(s, t); K[s][t] = lim === null ? K[s][t] : Math.max(k, lim);
+  WUNSCH = null; nachAenderung(); return true;
+}
+function wunschZeichnen(r, s, ctx, X, Y) {
+  const el = document.getElementById("ag_" + r);
+  if (!WUNSCH || WUNSCH.s !== s) return false;
+  const KK = wunschK(), vw = spektrumNeu(s, KK), g = mitK(KK, () => gegenspieler(s));
+  ctx.strokeStyle = "#c026d3"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.6; ctx.beginPath(); vw.forEach((y, d) => d ? ctx.lineTo(X(d), Y(y)) : ctx.moveTo(X(d), Y(y))); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(192,38,211,0.35)"; for (const d of g.V) ctx.fillRect(X(d) - 2, Y(0), 4, Y(vw[d]) - Y(0));
+  for (const k of g.liste) { if (!(k.dk > 0)) continue; ctx.strokeStyle = k.farbe; ctx.setLineDash(k.gruen ? [] : [3, 3]); ctx.lineWidth = 1.1; ctx.beginPath();
+    for (let d = 0; d < NDET; d++) { const y = vw[d] + k.dk * SP[k.c][d]; d ? ctx.lineTo(X(d), Y(y)) : ctx.moveTo(X(d), Y(y)); } ctx.stroke(); ctx.setLineDash([]); }
+  const mn = g.V.length ? Math.min(...g.V.map(d => vw[d])) : 0;
+  let h = `<div class="wunsch"><b>Requested subtraction</b> k[${NAM[s]}→${NAM[WUNSCH.t]}] = ${WUNSCH.k.toFixed(4)} (dashed): spectrum ${NAM[s]} ` +
+    (g.V.length ? `<span class="magenta">below zero in ${g.V.length} detector(s), down to ${(100 * mn).toFixed(1)} %</span>. Slider stops at ${fmt(K[s][WUNSCH.t])}.` : "would stay above the line.");
+  h += `<div class="gegen">` + (g.liste.length ? g.liste.map(k => `<div data-geh="${k.c}" title="Open pair ${NAM[k.c]} – ${NAM[s]}"><span style="color:${k.farbe};font-weight:700">━ ${NAM[k.c]}</span> ` +
+      (k.gruen ? (k.wirkung >= 0.1 ? `<span class="gruen">✓ closes ~${Math.round(100 * k.wirkung)} %</span>` : `<span class="grau">✓ allowed, hardly any effect (${Math.round(100 * k.wirkung)} %)</span>`) : `<span class="grau">✗ not supported by the data</span>`) + ` · open ▶</div>`).join("")
+      : "<div class='grau'>no other dye with light in these detectors</div>") + `</div>`;
+  if (g.vs && Object.keys(g.vs.add).length && g.vs.anteil >= 0.1) h += `<div style="margin-top:4px">Counterparts (only ✓): ${Object.entries(g.vs.add).map(([c, x]) => `${NAM[c]} +${x.toFixed(4)}`).join(", ")} → close ~${Math.round(100 * g.vs.anteil)} % of the gap ` +
+    `<button class="haupt" data-wunsch="1">Apply correction and continue subtracting</button></div>`;
+  else h += `<div class="grau" style="margin-top:4px">no counterpart supported by the data → the subtraction cannot be explained physically (residue = biology/AF/artefact)</div>`;
+  h += ` <button data-wunschweg="1">Wunsch verwerfen</button></div>`;
+  el.innerHTML = h;
+  el.querySelectorAll("[data-geh]").forEach(b => b.onclick = () => zeigePaar(s, +b.dataset.geh));
+  el.querySelectorAll("[data-wunsch]").forEach(b => b.onclick = wunschAusgleich);
+  el.querySelectorAll("[data-wunschweg]").forEach(b => b.onclick = () => { WUNSCH = null; spektrenZeichnen(); });
+  return true;
+}
+function spektrumZeichnen(r, s) {
+  const cv = document.getElementById("sp_" + r); if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, o = SP[s], g = gegenspieler(s), v = g.v;
+  const vwMin = WUNSCH && WUNSCH.s === s ? Math.min(...spektrumNeu(s, wunschK())) : 0;
+  // split y axis: top 0 ... max (55 %), bottom 0 ... lowest value (stretched, 45 %), so that small values below zero are clearly visible
+  const hi = Math.max(1.05, ...v), mnv = Math.min(vwMin, ...v), lo = Math.min(-0.05, mnv * 1.25), y0 = 12 + (H - 26) * 0.55, unten = H - 14;
+  const Y = y => y >= 0 ? y0 - y / hi * (y0 - 12) : y0 + (y / lo) * (unten - y0);
+  const X = d => 4 + d / (NDET - 1) * (W - 8);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  let a = 0;
+  for (let d = 1; d <= NDET; d++) if (d === NDET || D.det_laser[d] !== D.det_laser[a]) {
+    ctx.fillStyle = LASFARBE[D.det_laser[a]] || "#f3f4f6"; ctx.fillRect(X(a) - 1, 12, X(d - 1) - X(a) + 2, y0 - 12);
+    ctx.fillStyle = "#6b7280"; ctx.font = "9px system-ui"; ctx.textAlign = "center"; ctx.fillText(D.det_laser[a], (X(a) + X(d - 1)) / 2, H - 3); a = d; }
+  ctx.fillStyle = "#fdf4ff"; ctx.fillRect(4, y0, W - 8, unten - y0);
+  ctx.fillStyle = "#a21caf"; ctx.font = "9px system-ui"; ctx.textAlign = "left"; ctx.fillText(`below zero (stretched, down to ${(100 * lo).toFixed(0)} %)`, 6, unten - 2);
+  ctx.strokeStyle = "#111827"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(4, Y(0)); ctx.lineTo(W - 4, Y(0)); ctx.stroke();
+  ctx.lineWidth = 1; ctx.strokeStyle = "#9ca3af"; ctx.beginPath(); o.forEach((y, d) => d ? ctx.lineTo(X(d), Y(y)) : ctx.moveTo(X(d), Y(y))); ctx.stroke();
+  for (const k of g.liste) {
+    if (!(k.dk > 0)) continue;
+    ctx.strokeStyle = k.farbe; ctx.setLineDash(k.gruen ? [] : [3, 3]); ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let d = 0; d < NDET; d++) { const y = v[d] + k.dk * SP[k.c][d]; d ? ctx.lineTo(X(d), Y(y)) : ctx.moveTo(X(d), Y(y)); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 1.8; ctx.beginPath(); v.forEach((y, d) => d ? ctx.lineTo(X(d), Y(y)) : ctx.moveTo(X(d), Y(y))); ctx.stroke();
+  ctx.fillStyle = "#c026d3"; for (const d of g.V) ctx.fillRect(X(d) - 2, Y(0), 4, Y(v[d]) - Y(0));
+  ctx.fillStyle = "#374151"; ctx.textAlign = "left"; ctx.font = "10px system-ui"; ctx.fillText(`Spectrum ${NAM[s]} – blue: with changes, grey: initial`, 6, 10);
+  const el = document.getElementById("ag_" + r);
+  if (!g.V.length && wunschZeichnen(r, s, ctx, X, Y)) return;
+  if (!g.V.length) { el.innerHTML = `Spectrum ${NAM[s]} above the zero line ✓` + (zust.nullHalt ? ` <span class="grau">(the slider stops at the line; counterparts appear here when it does)</span>` : ""); return; }
+  const idx = g.wirksam.findIndex(k => (r === "yx" ? zust.y : zust.x) === k.c);
+  const naechster = g.wirksam.length ? g.wirksam[(idx + 1) % g.wirksam.length] : null;
+  let h = `<span class="magenta">${NAM[s]} below zero in ${g.V.length} detector(s), down to ${(100 * Math.min(...g.V.map(d => g.v[d]))).toFixed(1)} %</span>`;
+  if (g.ursachen.length) h += g.ursachen.map(u => `<div style="margin-top:3px"><b>Cause:</b> subtraction ${NAM[u.t]} (k ${fmt(K[s][u.t])}, initial ${fmt(K0[s][u.t])}) <button data-zurueck="${u.t}">Take back subtraction up to the line</button></div>`).join("");
+  if (idx >= 0) { const k = g.wirksam[idx]; h += `<div style="margin-top:3px;padding:3px;background:#f0fdf4;border-radius:4px">This pair is counterpart ${idx + 1}/${g.wirksam.length}: move slider <b>target ${NAM[k.c]} – source ${NAM[s]}</b> <b>up/right</b> to k ≈ ${k.ziel_k.toFixed(4)} (closes ~${Math.round(100 * k.wirkung)} % of the gap)</div>`; }
+  const realistisch = !g.vs || g.vs.anteil >= 0.5 || idx >= 0;
+  if (!realistisch) h += `<div style="margin-top:3px;color:#b45309">Counterparts together close at most ~${Math.round(100 * (g.vs ? g.vs.anteil : 0))} % → not sufficient.${g.ursachen.length ? " Most effective: take back the subtraction." : " Reduce the subtraction."}</div>`;
+  if (realistisch && naechster && !(g.wirksam.length === 1 && idx === 0)) h += ` <button class="haupt" data-gegen="${naechster.c}">Counterpart ${g.wirksam.indexOf(naechster) + 1}/${g.wirksam.length}: ${NAM[naechster.c]} ▶</button>`;
+  h += `<div class="gegen${realistisch ? "" : " experte"}">` + (g.liste.length ? g.liste.map(k => `<div data-geh="${k.c}" title="Open pair ${NAM[k.c]} – ${NAM[s]}"><span style="color:${k.farbe};font-weight:700">━ ${NAM[k.c]}</span> ` +
+      (k.gruen ? (k.wirkung >= 0.1 ? `<span class="gruen">✓ closes ~${Math.round(100 * k.wirkung)} %</span>` : `<span class="grau">✓ allowed, but hardly any effect (${Math.round(100 * k.wirkung)} %)</span>`) : `<span class="grau">✗ not supported by the data</span>`) + ` · open ▶</div>`).join("")
+      : "<div class='grau'>no other dye with light in these detectors</div>") + `</div>`;
+  if (!g.wirksam.length && !g.ursachen.length) h += `<div class="grau" style="margin-top:4px">no effective counterpart supported by the data → reduce the subtraction</div>`;
+  if (g.vs && Object.keys(g.vs.add).length && g.vs.anteil >= 0.1) h += `<div style="margin-top:4px">Automatic (only ✓): ${Object.entries(g.vs.add).map(([c, x]) => `${NAM[c]} +${x.toFixed(4)}`).join(", ")} → closes ~${Math.round(100 * g.vs.anteil)} % of the gap${g.vs.geloest ? ", line reached" : `, lowest value still ${(100 * g.vs.rest_min).toFixed(1)} %`} <button data-ausgl="${s}">apply</button></div>`;
+  else if (g.ursachen.length) h += `<div class="grau" style="margin-top:4px">Counterparts are not sufficient → most effective: take back the subtraction</div>`;
+  el.innerHTML = h;
+  el.querySelectorAll("[data-geh]").forEach(b => b.onclick = () => zeigePaar(s, +b.dataset.geh));
+  el.querySelectorAll("[data-gegen]").forEach(b => b.onclick = () => zeigePaar(s, +b.dataset.gegen));
+  el.querySelectorAll("[data-zurueck]").forEach(b => b.onclick = () => { const t = +b.dataset.zurueck; setzeK(s, t, abzugZuruecknehmen(s, t), true); });
+  el.querySelectorAll("[data-ausgl]").forEach(b => b.onclick = () => {
+    const q = +b.dataset.ausgl, w = ausgleichVorschlag(q); undo.push(K.map(z => z.slice()));
+    for (const [c, x] of Object.entries(w.add)) K[q][+c] += x;
+    nachAenderung();
+  });
+}
+// draw spectra/counterparts shortly after release so that the image appears immediately
+let spTimer = null;
+function spektrenBald() { clearTimeout(spTimer); spTimer = setTimeout(spektrenZeichnen, 120); }
+function spektrenZeichnen() { if (zust.x < MA && zust.y < MA && zust.x !== zust.y) { spektrumZeichnen("yx", zust.x); spektrumZeichnen("xy", zust.y); } }
+
+// tabs (logical combinations): laser by the maximum of the spectrum; only pairs with cosine >= 0.2, except "all pairs"
+const LASER = ["UV", "DUV", "V", "B", "YG", "R"], ALLE = [...Array(M).keys()], RELEVANT = (a, b) => D.cos[a][b] >= COS_MIN;
+const REITER = [{n: "All relevant", m: ALLE, f: RELEVANT}].concat(LASER.map(l => ({n: l, m: ALLE.filter(i => D.prim_laser[i] === l), f: RELEVANT})))
+  .concat([{n: "between lasers", m: ALLE, f: (a, b) => RELEVANT(a, b) && D.prim_laser[a] !== D.prim_laser[b]}])
+  .concat(MA > M ? [{n: "AF", m: [M].concat(ALLE), f: (a, b) => a === M || b === M}] : []).concat([{n: "all pairs", m: ALLE, f: () => true}]);
+function erledigt(x, y) { return !!urteil[pk(x, y)] || Math.abs(K[x][y] - K0[x][y]) > 1e-9 || Math.abs(K[y][x] - K0[y][x]) > 1e-9; }
+function reiterZeichnen() {
+  const el = document.getElementById("reiter"); if (!el) return;
+  el.innerHTML = REITER.map((R, i) => {
+    let n = 0, kr = 0; for (let a = 0; a < R.m.length; a++) for (let b = 0; b < a; b++) { const x = R.m[b], y = R.m[a]; if (R.f(x, y)) { n++; if (kritPaar(x, y).plaus && !erledigt(x, y)) kr++; } }
+    return `<button data-r="${i}" class="${i === zust.reiter ? "an" : ""}">${R.n} (${n}${kr ? `, <span style="color:${i === zust.reiter ? "#fff" : "#dc2626"}">${kr} rot</span>` : ""})</button>`; }).join("");
+  el.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { zust.reiter = +b.dataset.r; speichere(); nxnZeichnen(); });
+}
+function kritischOffen() {
+  const l = Object.values(KRIT).filter(e => e.plaus && !erledigt(e.s, e.t)).sort((a, b) => Math.abs(b.d.drift) - Math.abs(a.d.drift));
+  const ges = new Set(), out = []; for (const e of l) { const k = pk(e.s, e.t); if (!ges.has(k)) { ges.add(k); out.push(e); } } return out;
+}
+function naechstKnopf() { for (const id of ["b_naechst1", "b_naechst2"]) { const b = document.getElementById(id); if (b) b.textContent = kritBereit ? "Next critical ▶" : (naechstWartet ? "Check running … will jump soon" : "Next critical (check running …)"); } }
+function naechstesKritisch() {
+  if (!kritBereit) { naechstWartet = true; naechstKnopf(); return; }   // remember the click, jump after the check has finished
+  const l = kritischOffen();
+  if (!l.length) { alert(Object.values(KRIT).some(e => e.plaus) ? "All critical pairs are decided (verdict or change)." : "No critical pairs found."); return; }
+  const i = l.findIndex(e => pk(e.s, e.t) === pk(zust.x, zust.y)); const e = l[(i + 1) % l.length] || l[0];
+  zeigePaar(e.s, e.t);
+}
+
+// pair per sample
+function jeProbe() {
+  const el = document.getElementById("jeprobe"); el.innerHTML = "";
+  const f = POPS[zust.pop];
+  D.proben.forEach((p, k) => {
+    const sel = []; for (let i = 0; i < N; i++) if (PR[i] === k && f(i)) sel.push(i);
+    const fig = document.createElement("figure"), c = document.createElement("canvas"); c.width = 150; c.height = 150;
+    bild(c.getContext("2d"), 150, 150, sel, zust.x, zust.y, {kontur: true, punkt: 1.3, maxp: 6000, schwelle: true});
+    fig.appendChild(c); const cap = document.createElement("figcaption"); cap.textContent = `${p.label || p.well} ${p.ad} (${sel.length})`; cap.title = p.name; fig.appendChild(cap);
+    fig.onclick = () => { zust.probe = String(k); document.getElementById("probe").value = String(k); auswahl(); detektorAnzeigen(); hauptbild(); };
+    el.appendChild(fig);
+  });
+}
+
+// NxN overview (lower triangle, markers in laser order)
+let UNTER0 = [];
+function nxnZeichnen() {
+  reiterZeichnen(); UNTER0 = [...Array(MA).keys()].map(q => unterLinie(spektrumNeu(q)).length > 0);
+  const el = document.getElementById("nxn"), R = REITER[zust.reiter] || REITER[0], mi = R.m;
+  let h = "<table>";
+  for (let a = 1; a < mi.length; a++) {
+    const y = mi[a]; h += `<tr><td class="lab">${NAM[y]}</td>`;
+    for (let b = 0; b < a; b++) {
+      const x = mi[b];
+      if (!R.f(x, y)) { h += "<td></td>"; continue; }
+      h += `<td><canvas width="48" height="48" data-x="${x}" data-y="${y}" class="${(zust.x === x && zust.y === y) || (zust.x === y && zust.y === x) ? "akt" : ""}"></canvas></td>`;
+    }
+    h += "</tr>";
+  }
+  h += `<tr><td></td>${mi.slice(0, mi.length - 1).map(m => `<td class="labx">${NAM[m]}</td>`).join("")}</tr></table>`;
+  el.innerHTML = mi.length > 1 ? h : '<div class="klein">no pairs in this tab</div>';
+  const kv = [...el.querySelectorAll("canvas")]; let k = 0;
+  const stueck = () => {
+    const ende = Math.min(kv.length, k + 24);
+    for (; k < ende; k++) {
+      const c = kv[k], x = +c.dataset.x, y = +c.dataset.y, ctx = c.getContext("2d");
+      bild(ctx, 48, 48, SEL, x, y, {punkt: 1, maxp: 3000});
+      const g = Math.abs(K[x][y] - K0[x][y]) > 1e-9 || Math.abs(K[y][x] - K0[y][x]) > 1e-9;
+      if (g) { ctx.fillStyle = "#d97706"; ctx.beginPath(); ctx.arc(42, 6, 4, 0, 7); ctx.fill(); }
+      const u = urteil[pk(x, y)];
+      if (u) { ctx.fillStyle = u === "passt" ? "#16a34a" : u === "Biologie" ? "#7c3aed" : "#6b7280"; ctx.fillRect(2, 2, 7, 7); }
+      if (UNTER0[x] || UNTER0[y]) { ctx.fillStyle = "#c026d3"; ctx.beginPath(); ctx.arc(6, 42, 4, 0, 7); ctx.fill(); }
+      c.onclick = () => { zust.x = x; zust.y = y; speichere(); document.querySelectorAll("#nxn canvas").forEach(q => q.classList.toggle("akt", q === c));
+        const kp = kritPaar(x, y); document.getElementById("nxninfo").innerHTML = `<b>${NAM[y]}</b> against <b>${NAM[x]}</b>` + (kp.alle.length ? " · " + kp.alle.map(e => `${NAM[e.t]} – ${NAM[e.s]} ${e.d.inStufen > 0 ? "under" : "over"}`).join(", ") : "") + ` <button id="b_oeffnen">open</button> (or double click)`;
+        document.getElementById("b_oeffnen").onclick = () => zeigePaar(x, y); };
+      c.ondblclick = () => zeigePaar(x, y);
+    }
+    if (k < kv.length) setTimeout(stueck, 0); else rahmenSetzen();
+  };
+  stueck();
+}
+function zeigePaar(x, y) {
+  zust.x = x; zust.y = y; zust.ansicht = "paar";
+  document.getElementById("uebersicht").style.display = "none"; document.getElementById("paaransicht").style.display = "";
+  document.getElementById("paarseite").style.display = "";
+  paarGewechselt(); window.scrollTo(0, 0);
+}
+function zeigeUebersicht() {
+  zust.ansicht = "nxn";
+  document.getElementById("paaransicht").style.display = "none"; document.getElementById("paarseite").style.display = "none";
+  document.getElementById("uebersicht").style.display = ""; nxnZeichnen(); speichere();
+}
+document.getElementById("b_zplus").onclick = () => zoom(8);
+document.getElementById("b_zminus").onclick = () => zoom(-8);
+function zoom(d) { const r = document.documentElement; const v = parseInt(getComputedStyle(r).getPropertyValue("--kachel")) + d; r.style.setProperty("--kachel", Math.max(24, Math.min(120, v)) + "px"); }
+
+// save and resume: browser storage (always) + analysis folder (File System Access API) with stand_aktuell.json,
+// verlauf/stand_<time>.json (interim state, every 5 min) and protokoll.txt; reconnects via the folder remembered in IndexedDB.
+let ORDNER = null, ORDNER_BEKANNT = null, ordnerTimer = null, letzteSicherung = 0, letzterVerlauf = 0, protokollGeschrieben = "";
+const ORDNERNAME = ("QN_" + D.lauf + "_" + D.fassung).replace(/[^A-Za-z0-9._-]+/g, "_").replace(/_+/g, "_");
+function zeitText(d) { d = d || new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace("T", " "); }
+function stand(label) {
+  return {werkzeug: "QN", art: "stand", version: 2, lauf: D.lauf, fassung: D.fassung, seite_erstellt: D.erstellt, zeit: zeitText(), label: label || "",
+          eintraege: eintraege(), urteile: urteil, cluster_aus: CLZ ? CLI.filter(c => CLAUS[c.cluster]).map(c => c.cluster) : [], artefakte: artExport(), artefakte_geloescht: ART_WEG, ansicht: {pop: zust.pop, probe: zust.probe, reiter: zust.reiter, x: SPALTEN[zust.x], y: SPALTEN[zust.y]}};
+}
+function ladeStand(st, quelle) {
+  if (!st || st.werkzeug !== "QN") { alert("Not a state file of this tool."); return false; }
+  if (st.lauf !== D.lauf || st.fassung !== D.fassung) { if (!confirm(`The state belongs to “${st.lauf} / ${st.fassung}”, this page is “${D.lauf} / ${D.fassung}”. Load anyway?`)) return false; }
+  undo.push(K.map(r => r.slice())); K = K0.map(r => r.slice());
+  let verworfen = 0;
+  for (const e of st.eintraege || []) if (IX[e.quelle] != null && IX[e.ziel] != null && IX[e.quelle] < MA && IX[e.ziel] < MA) { if (zielGesperrt(IX[e.ziel])) { verworfen++; continue; } K[IX[e.quelle]][IX[e.ziel]] = e.k; }
+  urteil = Object.assign({}, st.urteile || {});
+  if (Array.isArray(st.artefakte)) { if (Array.isArray(st.artefakte_geloescht)) ART_WEG = st.artefakte_geloescht.slice(); artAusStand(st.artefakte); artListe(); }
+  if (CLZ && Array.isArray(st.cluster_aus)) { CLAUS = new Uint8Array(256); for (const c of st.cluster_aus) CLAUS[c] = 1; clusterListe(); }
+  const a = st.ansicht || {}; if (a.pop && POPS[a.pop]) zust.pop = a.pop; if (a.probe != null) zust.probe = a.probe; if (a.reiter != null) zust.reiter = a.reiter;
+  if (IX[a.x] != null) zust.x = IX[a.x]; if (IX[a.y] != null) zust.y = IX[a.y];
+  const ps = document.getElementById("pop"); if (ps) ps.value = zust.pop; const pr = document.getElementById("probe"); if (pr) pr.value = zust.probe;
+  nachAenderung(); if (zust.ansicht === "nxn") nxnZeichnen();
+  statusZeigen(`State “${st.label || st.zeit}” loaded (${quelle || "file"}, ${(st.eintraege || []).length - verworfen} changes, ${Object.keys(st.urteile || {}).length} verdicts, ${ART.length} artefacts` + (verworfen ? `; ${verworfen} with target AF discarded` : "") + ")");
+  return true;
+}
+function verlaufLokal() { try { return JSON.parse(localStorage.getItem(SCHL + "|verlauf") || "[]"); } catch (e) { return []; } }
+function verlaufLokalPlus(st) { try { const v = verlaufLokal(); v.push(st); while (v.length > 30) v.shift(); localStorage.setItem(SCHL + "|verlauf", JSON.stringify(v)); } catch (e) {} }
+function statusZeigen(extra) {
+  const el = document.getElementById("sp_status"); if (!el) return;
+  const o = ORDNER ? `Ordner <b>${ORDNER.name}/${ORDNERNAME}</b> verbunden` + (letzteSicherung ? `, gesichert ${zeitText(new Date(letzteSicherung)).slice(11)}` : "")
+    : ORDNER_BEKANNT ? `Folder <b>${ORDNER_BEKANNT.name}</b> known – “connect” to continue` : (window.showDirectoryPicker ? "no analysis folder chosen" : "saving to a folder is not available in this browser – use browser storage and state file");
+  el.innerHTML = `Browser storage: automatic after every change · ${o}` + (extra ? `<br>${extra}` : "");
+  const b = document.getElementById("b_ordner"); if (b) b.textContent = ORDNER ? "Change folder…" : ORDNER_BEKANNT ? "Connect folder" : "Choose analysis folder…";
+}
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open("qn_werkzeug", 1); r.onupgradeneeded = () => r.result.createObjectStore("h"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction("h", "readwrite"); t.objectStore("h").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction("h").objectStore("h").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function schreibeDatei(dir, name, text, anhaengen) {
+  const fh = await dir.getFileHandle(name, {create: true}); const w = await fh.createWritable({keepExistingData: !!anhaengen});
+  if (anhaengen) { const f = await fh.getFile(); await w.seek(f.size); }
+  await w.write(text); await w.close();
+}
+async function analyseDir() { return ORDNER.getDirectoryHandle(ORDNERNAME, {create: true}); }
+async function ordnerSichern(label) {
+  if (!ORDNER) return;
+  try {
+    const dir = await analyseDir(), st = stand(label);
+    await schreibeDatei(dir, "stand_aktuell.json", JSON.stringify(st, null, 1));
+    const jetzt = Date.now();
+    if (label || jetzt - letzterVerlauf > 5 * 60000) {
+      const v = await dir.getDirectoryHandle("verlauf", {create: true}); await schreibeDatei(v, `stand_${st.zeit.replace(/\D/g, "")}${label ? "_" + label.replace(/[^A-Za-z0-9._-]+/g, "_") : ""}.json`, JSON.stringify(st, null, 1));
+      letzterVerlauf = jetzt; verlaufListe();
+    }
+    const tx = textExport().split("\n").slice(1).join("\n");
+    if (tx !== protokollGeschrieben) { await schreibeDatei(dir, "protokoll.txt", `\n=== ${st.zeit}${label ? " – " + label : ""}\n${tx}\n`, true); protokollGeschrieben = tx; }
+    letzteSicherung = jetzt; statusZeigen();
+  } catch (e) { statusZeigen(`<span style="color:var(--unter)">Saving to the folder failed: ${e.message || e}</span>`); }
+}
+function ordnerSichernBald() { if (!ORDNER) return; clearTimeout(ordnerTimer); ordnerTimer = setTimeout(() => ordnerSichern(), 1500); }
+async function ordnerVerbinden(h, neuGewaehlt) {
+  if ((await h.queryPermission({mode: "readwrite"})) !== "granted" && (await h.requestPermission({mode: "readwrite"})) !== "granted") { statusZeigen("Access to the folder not permitted."); return; }
+  ORDNER = h; ORDNER_BEKANNT = h; try { await idbSet(SCHL + "|ordner", h); } catch (e) {}
+  try {
+    const dir = await analyseDir(); const f = await (await dir.getFileHandle("stand_aktuell.json")).getFile(); const st = JSON.parse(await f.text());
+    const lokal = (() => { try { return JSON.parse(localStorage.getItem(SCHL) || "null"); } catch (e) { return null; } })();
+    if (confirm(`The analysis folder contains a state of ${st.zeit} (${(st.eintraege || []).length} changes, ${Object.keys(st.urteile || {}).length} verdicts).` +
+                (lokal && lokal.zeit ? `\nBrowser storage: state of ${lokal.zeit}.` : "") + "\n\nLoad the state from the folder and continue?")) ladeStand(st, "analysis folder");
+  } catch (e) { if (neuGewaehlt) await ordnerSichern("Start"); }
+  verlaufListe(); statusZeigen();
+}
+async function verlaufListe() {
+  const sel = document.getElementById("verlauf_sel"); if (!sel) return;
+  const opt = [`<option value="">earlier states …</option>`];
+  verlaufLokal().slice().reverse().forEach((st, i) => opt.push(`<option value="L${verlaufLokal().length - 1 - i}">Browser · ${st.zeit}${st.label ? " · " + st.label : ""}</option>`));
+  if (ORDNER) { try { const v = await (await analyseDir()).getDirectoryHandle("verlauf", {create: true}); const n = []; for await (const [name] of v.entries()) n.push(name);
+    n.sort().reverse().forEach(x => opt.push(`<option value="O${x}">Ordner · ${x}</option>`)); } catch (e) {} }
+  sel.innerHTML = opt.join("");
+}
+async function verlaufLaden() {
+  const v = document.getElementById("verlauf_sel").value; if (!v) return;
+  if (v[0] === "L") ladeStand(verlaufLokal()[+v.slice(1)], "Browser-Verlauf");
+  else { try { const f = await (await (await (await analyseDir()).getDirectoryHandle("verlauf")).getFileHandle(v.slice(1))).getFile(); ladeStand(JSON.parse(await f.text()), "Ordner-Verlauf"); } catch (e) { alert("Nicht lesbar: " + e); } }
+}
+async function speichernInit() {
+  document.getElementById("b_ordner").onclick = async () => {
+    try {
+      if (ORDNER_BEKANNT && !ORDNER) return await ordnerVerbinden(ORDNER_BEKANNT, false);
+      if (!window.showDirectoryPicker) { alert("Saving to a folder is not available in this browser (e.g. Safari, Android). Please use “Save intermediate state” and the JSON export."); return; }
+      const h = await window.showDirectoryPicker({mode: "readwrite", id: "qn_analyse"}); await ordnerVerbinden(h, true);
+    } catch (e) { if (e && e.name !== "AbortError") statusZeigen("Ordner: " + (e.message || e)); }
+  };
+  document.getElementById("b_zwischen").onclick = async () => {
+    const label = prompt("Name of the intermediate state (optional):", "") ?? null; if (label === null) return;
+    const st = stand(label || "Zwischenstand"); verlaufLokalPlus(st);
+    if (ORDNER) await ordnerSichern(label || "Zwischenstand"); else {
+      const b = new Blob([JSON.stringify(st, null, 1)], {type: "application/json"}); const a = document.createElement("a");
+      a.href = URL.createObjectURL(b); a.download = `${ORDNERNAME}_stand_${st.zeit.replace(/\D/g, "")}.json`; a.click(); }
+    verlaufListe(); statusZeigen(`Intermediate state “${st.label}” saved ${st.zeit.slice(11)}`);
+  };
+  document.getElementById("b_verlauf_laden").onclick = verlaufLaden;
+  const din = document.getElementById("datei_in");
+  document.getElementById("b_ladedatei").onclick = () => din.click();
+  din.onchange = async () => { const f = din.files && din.files[0]; if (!f) return; try { ladeStand(JSON.parse(await f.text()), f.name); } catch (e) { alert("Nicht lesbar: " + e); } din.value = ""; };
+  try { if (typeof indexedDB !== "undefined") ORDNER_BEKANNT = (await idbGet(SCHL + "|ordner")) || null; } catch (e) {}
+  setInterval(() => { if (ORDNER) ordnerSichern(); }, 5 * 60000);
+  verlaufListe(); statusZeigen();
+}
+
+// controls
+function paarGewechselt() { runBilanzBald(); if (typeof artPaarKnoepfe === "function") artPaarKnoepfe();
+  document.getElementById("selx").value = zust.x; document.getElementById("sely").value = zust.y;
+  reglerAktualisieren(); detektorAnzeigen(); hauptbild(); paarInfo(); speichere(); spektrenZeichnen(); restInfo();
+  if (zust.jeprobe) jeProbe();
+}
+function ansichtGewechselt() { if (typeof zeichenInfo === "function") zeichenInfo(); auswahl(); detektorAnzeigen(); runBilanzBald(); if (zust.ansicht === "paar") hauptbild(); speichere(); if (zust.jeprobe) jeProbe(); if (zust.ansicht === "nxn") nxnZeichnen(); detektorAlle(); }
+function init() {
+  lade();
+  if (CLZ) { document.getElementById("cl_alle").onchange = clusterListe; clusterListe(); }
+  // always start in the overview; test aid: #paar opens the stored pair, #jeprobe the per-sample view
+  zust.ansicht = location.hash.includes("paar") ? "paar" : "nxn";
+  if (location.hash.includes("jeprobe")) zust.jeprobe = true;
+  document.getElementById("titel").textContent = `Residual-spillover adjustment · ${D.lauf}` + (D.geraet === "handy" ? " · mobile version" : "");
+  document.getElementById("untertitel").textContent = `Version ${D.fassung} · page ${D.erstellt}` + (D.start ? ` · Start ${D.start}` : "") + (D.K_aktuell ? ` · loaded: ${D.aktuell_text || "suggestion"} (initial = ${D.start ? D.start : "0"})` : "") + (D.auswahl === "nutzergate" ? (D.auswahl_text || " · cells: manual gate (FlowJo), without debris") : "");
+  document.getElementById("kopfzeile").textContent = `${D.proben.length} samples, ${N.toLocaleString("en-US")} ${D.zellen_text || "CD45+ cells"} (selection per sample), ${NU.toLocaleString("en-US")} ${D.ungef_text || "unstained events"}; arcsinh, cofactor ${COF}; orange dashed = positivity threshold (${D.schwellen_quelle || "CY_05"}).`;
+  const ps = document.getElementById("pop"); ps.innerHTML = Object.keys(POPS).map(p => `<option value="${p}">${popName(p)}</option>`).join(""); ps.value = zust.pop;
+  const pr = document.getElementById("probe");
+  pr.innerHTML = `<option value="alle">all pooled</option>` + (D.ohne_ad ? "" : `<option value="Ad0">only Ad0</option><option value="Ad1">only Ad1</option>`) + ((D.runs || []).length > 1 ? D.runs.map(r => `<option value="run:${r}">only run ${r}</option>`).join("") : "") +
+    D.proben.map((p, k) => `<option value="${k}">${p.label || p.well} ${p.name.replace(/^\S+\s/, "")}</option>`).join("");
+  pr.value = zust.probe;
+  const opt = SPALTEN.map((m, j) => `<option value="${j}">${name(j)}</option>`).join("");
+  document.getElementById("selx").innerHTML = opt; document.getElementById("sely").innerHTML = opt;
+  ps.onchange = () => { zust.pop = ps.value; ansichtGewechselt(); };
+  pr.onchange = () => { zust.probe = pr.value; ansichtGewechselt(); };
+  document.getElementById("selx").onchange = e => { zust.x = +e.target.value; paarGewechselt(); };
+  document.getElementById("sely").onchange = e => { zust.y = +e.target.value; paarGewechselt(); };
+  document.getElementById("b_tausch").onclick = () => { const t = zust.x; zust.x = zust.y; zust.y = t; paarGewechselt(); };
+  const bu = document.getElementById("b_ungef"); bu.classList.toggle("an", zust.ungef);
+  bu.onclick = () => { zust.ungef = !zust.ungef; bu.classList.toggle("an", zust.ungef); hauptbild(); speichere(); };
+  const bh = document.getElementById("b_hilfe"); bh.classList.toggle("an", zust.hilfslinie);
+  bh.onclick = () => { zust.hilfslinie = !zust.hilfslinie; bh.classList.toggle("an", zust.hilfslinie); hauptbild(); speichere(); };
+  const bv = document.getElementById("b_vorher");
+  const an = e => { e.preventDefault(); vorher = true; hauptbild(); }, aus = () => { if (vorher) { vorher = false; hauptbild(); } };
+  bv.addEventListener("mousedown", an); bv.addEventListener("touchstart", an, {passive: false});
+  ["mouseup", "mouseleave", "touchend", "touchcancel"].forEach(ev => bv.addEventListener(ev, aus));
+  document.getElementById("b_hell").onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark"; };
+  const bj = document.getElementById("b_jeprobe");
+  bj.onclick = () => { zust.jeprobe = !zust.jeprobe; bj.classList.toggle("an", zust.jeprobe); if (zust.jeprobe) jeProbe(); else document.getElementById("jeprobe").innerHTML = ""; speichere(); };
+  document.getElementById("b_zurueck").onclick = zeigeUebersicht;
+  // simple / all sliders (simple is the default)
+  const modus = () => { document.body.classList.toggle("einfach", !zust.experte); document.getElementById("b_modus").textContent = zust.experte ? "Simple ▴" : "All controls ▾"; reglerAktualisieren(); if (zust.ansicht === "paar") hauptbild(); };
+  document.getElementById("b_modus").onclick = () => { zust.experte = !zust.experte; modus(); speichere(); }; modus();
+  document.getElementById("b_naechst1").onclick = naechstesKritisch; document.getElementById("b_naechst2").onclick = naechstesKritisch;
+  bj.classList.toggle("an", zust.jeprobe);
+  startzustand(); grenzen(); allesNeu(); auswahl();
+  reglerAktualisieren(); detektorAnzeigen(); hauptbild(); paarInfo(); aenderungsliste();
+  document.getElementById("selx").value = zust.x; document.getElementById("sely").value = zust.y;
+  if (zust.ansicht === "paar") zeigePaar(zust.x, zust.y); else zeigeUebersicht();
+  if (zust.jeprobe) jeProbe();
+  zeichnenInit(); naechstKnopf();
+  detektorAlle(); speichernInit();
+  window.addEventListener("resize", () => { if (zust.ansicht === "paar") hauptbild(); });
+}
+init();
+{ const d = document.getElementById("ladeinfo"); if (d && d.parentNode && !/Error/.test(d.textContent)) d.parentNode.removeChild(d); }
+</script>
+</body>
+</html>
